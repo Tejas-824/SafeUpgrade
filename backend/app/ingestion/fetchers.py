@@ -61,9 +61,11 @@ def iter_releases(repo: str, token: str | None, max_pages: int, per_page: int = 
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    with httpx.Client(headers=headers, timeout=30) as client:
+    with httpx.Client(headers=headers, timeout=30, follow_redirects=True) as client:
         for page in range(1, max_pages + 1):
             batch = _get(client, f"{GITHUB_API}/repos/{repo}/releases", {"per_page": per_page, "page": page}).json()
+            if not isinstance(batch, list):  # an error payload instead of releases: fail clearly, don't crash
+                raise GitHubError(f"Unexpected GitHub response for {repo}: {str(batch)[:150]}")
             if not batch:
                 return
             yield from batch
