@@ -6,11 +6,37 @@
     "from_version": "18.2.0",
     "to_version": "19.0.0",
     "facts": [
-      { "version": "19.0.0", "keywords": ["string refs"] },
-      { "version": "19.0.0", "keywords": ["createFactory"] },
-      { "version": "19.0.0", "keywords": ["createRoot"] },
-      { "version": "19.0.0", "keywords": ["findDOMNode"] },
-      { "version": "19.0.0", "keywords": ["useRef", "initial argument"] }
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "string refs"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "createFactory"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "createRoot"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "findDOMNode"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "useRef",
+          "initial argument"
+        ]
+      }
     ]
   },
   {
@@ -20,9 +46,1428 @@
     "from_version": "18.3.1",
     "to_version": "19.0.0",
     "facts": [
-      { "version": "19.0.0", "keywords": ["string refs"] },
-      { "version": "19.0.0", "keywords": ["createRoot"] },
-      { "version": "19.0.0", "keywords": ["findDOMNode"] }
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "string refs"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "createRoot"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "findDOMNode"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eslint-10.14.0-to-10.15.0",
+    "ecosystem": "npm",
+    "library": "eslint",
+    "from_version": "10.14.0",
+    "to_version": "10.15.0",
+    "facts": [
+      {
+        "version": "10.15.0",
+        "keywords": [
+          "no-useless-rename"
+        ]
+      },
+      {
+        "version": "10.15.0",
+        "keywords": [
+          "minimatch@11.0.1"
+        ]
+      },
+      {
+        "version": "10.15.0",
+        "keywords": [
+          "fs-teardown"
+        ]
+      },
+      {
+        "version": "10.15.0",
+        "keywords": [
+          "require-meta-docs-recommended"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eslint-10.7.0-to-10.15.0",
+    "ecosystem": "npm",
+    "library": "eslint",
+    "from_version": "10.7.0",
+    "to_version": "10.15.0",
+    "facts": [
+      {
+        "version": "10.15.0",
+        "keywords": [
+          "no-useless-rename"
+        ]
+      },
+      {
+        "version": "10.15.0",
+        "keywords": [
+          "minimatch@11.0.1"
+        ]
+      },
+      {
+        "version": "10.15.0",
+        "keywords": [
+          "fs-teardown"
+        ]
+      },
+      {
+        "version": "10.15.0",
+        "keywords": [
+          "require-meta-docs-recommended"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eslint-10.11.0-to-10.12.0",
+    "ecosystem": "npm",
+    "library": "eslint",
+    "from_version": "10.11.0",
+    "to_version": "10.12.0",
+    "facts": [
+      {
+        "version": "10.12.0",
+        "keywords": [
+          "one-var"
+        ]
+      },
+      {
+        "version": "10.12.0",
+        "keywords": [
+          "separateRequires"
+        ]
+      },
+      {
+        "version": "10.12.0",
+        "keywords": [
+          "CLAUDE.md"
+        ]
+      },
+      {
+        "version": "10.12.0",
+        "keywords": [
+          "AGENTS.md"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eslint-10.4.1-to-10.12.0",
+    "ecosystem": "npm",
+    "library": "eslint",
+    "from_version": "10.4.1",
+    "to_version": "10.12.0",
+    "facts": [
+      {
+        "version": "10.12.0",
+        "keywords": [
+          "one-var"
+        ]
+      },
+      {
+        "version": "10.12.0",
+        "keywords": [
+          "separateRequires"
+        ]
+      },
+      {
+        "version": "10.12.0",
+        "keywords": [
+          "CLAUDE.md"
+        ]
+      },
+      {
+        "version": "10.12.0",
+        "keywords": [
+          "AGENTS.md"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fastapi-0.161.1-to-0.162.0",
+    "ecosystem": "pypi",
+    "library": "fastapi",
+    "from_version": "0.161.1",
+    "to_version": "0.162.0",
+    "facts": [
+      {
+        "version": "0.162.0",
+        "keywords": [
+          "validate_default"
+        ]
+      },
+      {
+        "version": "0.162.0",
+        "keywords": [
+          "model_dump"
+        ]
+      },
+      {
+        "version": "0.162.0",
+        "keywords": [
+          "exclude_unset"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fastapi-0.156.8-to-0.162.0",
+    "ecosystem": "pypi",
+    "library": "fastapi",
+    "from_version": "0.156.8",
+    "to_version": "0.162.0",
+    "facts": [
+      {
+        "version": "0.162.0",
+        "keywords": [
+          "validate_default"
+        ]
+      },
+      {
+        "version": "0.162.0",
+        "keywords": [
+          "model_dump"
+        ]
+      },
+      {
+        "version": "0.162.0",
+        "keywords": [
+          "exclude_unset"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "next-16.4.6-to-16.5.0",
+    "ecosystem": "npm",
+    "library": "next",
+    "from_version": "16.4.6",
+    "to_version": "16.5.0",
+    "facts": [
+      {
+        "version": "16.5.0",
+        "keywords": [
+          "removePathPrefix"
+        ]
+      },
+      {
+        "version": "16.5.0",
+        "keywords": [
+          "staticInfo.rsc"
+        ]
+      },
+      {
+        "version": "16.5.0",
+        "keywords": [
+          "getParams"
+        ]
+      },
+      {
+        "version": "16.5.0",
+        "keywords": [
+          "NextNodeServer.renderHTML"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "next-16.3.6-to-16.5.0",
+    "ecosystem": "npm",
+    "library": "next",
+    "from_version": "16.3.6",
+    "to_version": "16.5.0",
+    "facts": [
+      {
+        "version": "16.5.0",
+        "keywords": [
+          "removePathPrefix"
+        ]
+      },
+      {
+        "version": "16.5.0",
+        "keywords": [
+          "staticInfo.rsc"
+        ]
+      },
+      {
+        "version": "16.5.0",
+        "keywords": [
+          "getParams"
+        ]
+      },
+      {
+        "version": "16.5.0",
+        "keywords": [
+          "NextNodeServer.renderHTML"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "next-16.3.8-to-16.4.0",
+    "ecosystem": "npm",
+    "library": "next",
+    "from_version": "16.3.8",
+    "to_version": "16.4.0",
+    "facts": [
+      {
+        "version": "16.4.0",
+        "keywords": [
+          "waitForAllReady"
+        ]
+      },
+      {
+        "version": "16.4.0",
+        "keywords": [
+          "isStaticGeneration"
+        ]
+      },
+      {
+        "version": "16.4.0",
+        "keywords": [
+          "executionMode"
+        ]
+      },
+      {
+        "version": "16.4.0",
+        "keywords": [
+          "config.experimental.appNewScrollHandler"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "next-16.2.12-to-16.4.0",
+    "ecosystem": "npm",
+    "library": "next",
+    "from_version": "16.2.12",
+    "to_version": "16.4.0",
+    "facts": [
+      {
+        "version": "16.4.0",
+        "keywords": [
+          "waitForAllReady"
+        ]
+      },
+      {
+        "version": "16.4.0",
+        "keywords": [
+          "isStaticGeneration"
+        ]
+      },
+      {
+        "version": "16.4.0",
+        "keywords": [
+          "executionMode"
+        ]
+      },
+      {
+        "version": "16.4.0",
+        "keywords": [
+          "config.experimental.appNewScrollHandler"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "next-16.2.12-to-16.3.0",
+    "ecosystem": "npm",
+    "library": "next",
+    "from_version": "16.2.12",
+    "to_version": "16.3.0",
+    "facts": [
+      {
+        "version": "16.3.0",
+        "keywords": [
+          "debug_assert"
+        ]
+      },
+      {
+        "version": "16.3.0",
+        "keywords": [
+          "try_read_task_cell"
+        ]
+      },
+      {
+        "version": "16.3.0",
+        "keywords": [
+          "moduleResolution"
+        ]
+      },
+      {
+        "version": "16.3.0",
+        "keywords": [
+          "baseUrl"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "next-16.2.3-to-16.3.0",
+    "ecosystem": "npm",
+    "library": "next",
+    "from_version": "16.2.3",
+    "to_version": "16.3.0",
+    "facts": [
+      {
+        "version": "16.3.0",
+        "keywords": [
+          "debug_assert"
+        ]
+      },
+      {
+        "version": "16.3.0",
+        "keywords": [
+          "try_read_task_cell"
+        ]
+      },
+      {
+        "version": "16.3.0",
+        "keywords": [
+          "moduleResolution"
+        ]
+      },
+      {
+        "version": "16.3.0",
+        "keywords": [
+          "baseUrl"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "next-16.1.7-to-16.2.0",
+    "ecosystem": "npm",
+    "library": "next",
+    "from_version": "16.1.7",
+    "to_version": "16.2.0",
+    "facts": [
+      {
+        "version": "16.2.0",
+        "keywords": [
+          "url.parse"
+        ]
+      },
+      {
+        "version": "16.2.0",
+        "keywords": [
+          "loadConfig"
+        ]
+      },
+      {
+        "version": "16.2.0",
+        "keywords": [
+          "rewroteURL"
+        ]
+      },
+      {
+        "version": "16.2.0",
+        "keywords": [
+          "rewrittenPathname"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "next-15.5.24-to-16.2.0",
+    "ecosystem": "npm",
+    "library": "next",
+    "from_version": "15.5.24",
+    "to_version": "16.2.0",
+    "facts": [
+      {
+        "version": "16.2.0",
+        "keywords": [
+          "url.parse"
+        ]
+      },
+      {
+        "version": "16.2.0",
+        "keywords": [
+          "loadConfig"
+        ]
+      },
+      {
+        "version": "16.2.0",
+        "keywords": [
+          "rewroteURL"
+        ]
+      },
+      {
+        "version": "16.2.0",
+        "keywords": [
+          "rewrittenPathname"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.13.5-to-2.14.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.13.5",
+    "to_version": "2.14.0",
+    "facts": [
+      {
+        "version": "2.14.0",
+        "keywords": [
+          "string_sub_type"
+        ]
+      },
+      {
+        "version": "2.14.0",
+        "keywords": [
+          "multiple_of"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.12.2-to-2.14.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.12.2",
+    "to_version": "2.14.0",
+    "facts": [
+      {
+        "version": "2.14.0",
+        "keywords": [
+          "string_sub_type"
+        ]
+      },
+      {
+        "version": "2.14.0",
+        "keywords": [
+          "multiple_of"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.10.6-to-2.11.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.10.6",
+    "to_version": "2.11.0",
+    "facts": [
+      {
+        "version": "2.11.0",
+        "keywords": [
+          "model_fields"
+        ]
+      },
+      {
+        "version": "2.11.0",
+        "keywords": [
+          "model_computed_fields"
+        ]
+      },
+      {
+        "version": "2.11.0",
+        "keywords": [
+          "GenerateSchema"
+        ]
+      },
+      {
+        "version": "2.11.0",
+        "keywords": [
+          "prepare_annotations_for_known_type"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.9.0-to-2.11.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.9.0",
+    "to_version": "2.11.0",
+    "facts": [
+      {
+        "version": "2.11.0",
+        "keywords": [
+          "model_fields"
+        ]
+      },
+      {
+        "version": "2.11.0",
+        "keywords": [
+          "model_computed_fields"
+        ]
+      },
+      {
+        "version": "2.11.0",
+        "keywords": [
+          "GenerateSchema"
+        ]
+      },
+      {
+        "version": "2.11.0",
+        "keywords": [
+          "prepare_annotations_for_known_type"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.9.2-to-2.10.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.9.2",
+    "to_version": "2.10.0",
+    "facts": [
+      {
+        "version": "2.10.0",
+        "keywords": [
+          "__replace__"
+        ]
+      },
+      {
+        "version": "2.10.0",
+        "keywords": [
+          "defer_build"
+        ]
+      },
+      {
+        "version": "2.10.0",
+        "keywords": [
+          "TypeAdapters"
+        ]
+      },
+      {
+        "version": "2.10.0",
+        "keywords": [
+          "computed_field"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.7.1-to-2.10.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.7.1",
+    "to_version": "2.10.0",
+    "facts": [
+      {
+        "version": "2.10.0",
+        "keywords": [
+          "__replace__"
+        ]
+      },
+      {
+        "version": "2.10.0",
+        "keywords": [
+          "defer_build"
+        ]
+      },
+      {
+        "version": "2.10.0",
+        "keywords": [
+          "TypeAdapters"
+        ]
+      },
+      {
+        "version": "2.10.0",
+        "keywords": [
+          "computed_field"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.8.2-to-2.9.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.8.2",
+    "to_version": "2.9.0",
+    "facts": [
+      {
+        "version": "2.9.0",
+        "keywords": [
+          "json_schema_extra"
+        ]
+      },
+      {
+        "version": "2.9.0",
+        "keywords": [
+          "allOf"
+        ]
+      },
+      {
+        "version": "2.9.0",
+        "keywords": [
+          "typed_dict_cls"
+        ]
+      },
+      {
+        "version": "2.9.0",
+        "keywords": [
+          "CoreMetadata"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.6.3-to-2.9.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.6.3",
+    "to_version": "2.9.0",
+    "facts": [
+      {
+        "version": "2.9.0",
+        "keywords": [
+          "json_schema_extra"
+        ]
+      },
+      {
+        "version": "2.9.0",
+        "keywords": [
+          "allOf"
+        ]
+      },
+      {
+        "version": "2.9.0",
+        "keywords": [
+          "typed_dict_cls"
+        ]
+      },
+      {
+        "version": "2.9.0",
+        "keywords": [
+          "CoreMetadata"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.7.4-to-2.8.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.7.4",
+    "to_version": "2.8.0",
+    "facts": [
+      {
+        "version": "2.8.0",
+        "keywords": [
+          "deprecated"
+        ]
+      },
+      {
+        "version": "2.8.0",
+        "keywords": [
+          "__spec__.parent"
+        ]
+      },
+      {
+        "version": "2.8.0",
+        "keywords": [
+          "__package__"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.6.0-to-2.8.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.6.0",
+    "to_version": "2.8.0",
+    "facts": [
+      {
+        "version": "2.8.0",
+        "keywords": [
+          "deprecated"
+        ]
+      },
+      {
+        "version": "2.8.0",
+        "keywords": [
+          "__spec__.parent"
+        ]
+      },
+      {
+        "version": "2.8.0",
+        "keywords": [
+          "__package__"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.6.4-to-2.7.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.6.4",
+    "to_version": "2.7.0",
+    "facts": [
+      {
+        "version": "2.7.0",
+        "keywords": [
+          "deprecated"
+        ]
+      },
+      {
+        "version": "2.7.0",
+        "keywords": [
+          "update_json_schema"
+        ]
+      },
+      {
+        "version": "2.7.0",
+        "keywords": [
+          "model_json_schema"
+        ]
+      },
+      {
+        "version": "2.7.0",
+        "keywords": [
+          "ast.Str"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.4.2-to-2.7.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.4.2",
+    "to_version": "2.7.0",
+    "facts": [
+      {
+        "version": "2.7.0",
+        "keywords": [
+          "deprecated"
+        ]
+      },
+      {
+        "version": "2.7.0",
+        "keywords": [
+          "update_json_schema"
+        ]
+      },
+      {
+        "version": "2.7.0",
+        "keywords": [
+          "model_json_schema"
+        ]
+      },
+      {
+        "version": "2.7.0",
+        "keywords": [
+          "ast.Str"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.5.3-to-2.6.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.5.3",
+    "to_version": "2.6.0",
+    "facts": [
+      {
+        "version": "2.6.0",
+        "keywords": [
+          "Python3.7"
+        ]
+      },
+      {
+        "version": "2.6.0",
+        "keywords": [
+          "BaseConfig"
+        ]
+      },
+      {
+        "version": "2.6.0",
+        "keywords": [
+          "unittest.mock"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.2.0-to-2.6.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.2.0",
+    "to_version": "2.6.0",
+    "facts": [
+      {
+        "version": "2.6.0",
+        "keywords": [
+          "Python3.7"
+        ]
+      },
+      {
+        "version": "2.6.0",
+        "keywords": [
+          "BaseConfig"
+        ]
+      },
+      {
+        "version": "2.6.0",
+        "keywords": [
+          "unittest.mock"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.4.2-to-2.5.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.4.2",
+    "to_version": "2.5.0",
+    "facts": [
+      {
+        "version": "2.5.0",
+        "keywords": [
+          "CallableDiscriminator"
+        ]
+      },
+      {
+        "version": "2.5.0",
+        "keywords": [
+          "Discriminator"
+        ]
+      },
+      {
+        "version": "2.5.0",
+        "keywords": [
+          "ultra_strict"
+        ]
+      },
+      {
+        "version": "2.5.0",
+        "keywords": [
+          "NotRequired"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pydantic-2.0.2-to-2.5.0",
+    "ecosystem": "pypi",
+    "library": "pydantic",
+    "from_version": "2.0.2",
+    "to_version": "2.5.0",
+    "facts": [
+      {
+        "version": "2.5.0",
+        "keywords": [
+          "CallableDiscriminator"
+        ]
+      },
+      {
+        "version": "2.5.0",
+        "keywords": [
+          "Discriminator"
+        ]
+      },
+      {
+        "version": "2.5.0",
+        "keywords": [
+          "ultra_strict"
+        ]
+      },
+      {
+        "version": "2.5.0",
+        "keywords": [
+          "NotRequired"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-19.2.9-to-19.3.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "19.2.9",
+    "to_version": "19.3.0",
+    "facts": [
+      {
+        "version": "19.3.0",
+        "keywords": [
+          "FormData"
+        ]
+      },
+      {
+        "version": "19.3.0",
+        "keywords": [
+          "decodeReplyFromBusboy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-19.2.0-to-19.3.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "19.2.0",
+    "to_version": "19.3.0",
+    "facts": [
+      {
+        "version": "19.3.0",
+        "keywords": [
+          "FormData"
+        ]
+      },
+      {
+        "version": "19.3.0",
+        "keywords": [
+          "decodeReplyFromBusboy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-19.1.10-to-19.2.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "19.1.10",
+    "to_version": "19.2.0",
+    "facts": [
+      {
+        "version": "19.2.0",
+        "keywords": [
+          "recommended"
+        ]
+      },
+      {
+        "version": "19.2.0",
+        "keywords": [
+          "recommended-legacy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-19.1.1-to-19.2.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "19.1.1",
+    "to_version": "19.2.0",
+    "facts": [
+      {
+        "version": "19.2.0",
+        "keywords": [
+          "recommended"
+        ]
+      },
+      {
+        "version": "19.2.0",
+        "keywords": [
+          "recommended-legacy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-19.0.9-to-19.1.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "19.0.9",
+    "to_version": "19.1.0",
+    "facts": [
+      {
+        "version": "19.1.0",
+        "keywords": [
+          "React.act"
+        ]
+      },
+      {
+        "version": "19.1.0",
+        "keywords": [
+          "console.log"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-19.0.0-to-19.1.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "19.0.0",
+    "to_version": "19.1.0",
+    "facts": [
+      {
+        "version": "19.1.0",
+        "keywords": [
+          "React.act"
+        ]
+      },
+      {
+        "version": "19.1.0",
+        "keywords": [
+          "console.log"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-18.3.1-to-19.0.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "18.3.1",
+    "to_version": "19.0.0",
+    "facts": [
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "forwardRef"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "element.ref"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "element.props.ref"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "react-test-renderer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-16.13.1-to-19.0.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "16.13.1",
+    "to_version": "19.0.0",
+    "facts": [
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "forwardRef"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "element.ref"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "element.props.ref"
+        ]
+      },
+      {
+        "version": "19.0.0",
+        "keywords": [
+          "react-test-renderer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-18.2.0-to-18.3.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "18.2.0",
+    "to_version": "18.3.0",
+    "facts": [
+      {
+        "version": "18.3.0",
+        "keywords": [
+          "findDOMNode"
+        ]
+      },
+      {
+        "version": "18.3.0",
+        "keywords": [
+          "test-utils"
+        ]
+      },
+      {
+        "version": "18.3.0",
+        "keywords": [
+          "defaultProps"
+        ]
+      },
+      {
+        "version": "18.3.0",
+        "keywords": [
+          "unmountComponentAtNode"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-16.12.0-to-18.3.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "16.12.0",
+    "to_version": "18.3.0",
+    "facts": [
+      {
+        "version": "18.3.0",
+        "keywords": [
+          "findDOMNode"
+        ]
+      },
+      {
+        "version": "18.3.0",
+        "keywords": [
+          "test-utils"
+        ]
+      },
+      {
+        "version": "18.3.0",
+        "keywords": [
+          "defaultProps"
+        ]
+      },
+      {
+        "version": "18.3.0",
+        "keywords": [
+          "unmountComponentAtNode"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-17.0.2-to-18.0.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "17.0.2",
+    "to_version": "18.0.0",
+    "facts": [
+      {
+        "version": "18.0.0",
+        "keywords": [
+          "useId"
+        ]
+      },
+      {
+        "version": "18.0.0",
+        "keywords": [
+          "useSyncExternalStore"
+        ]
+      },
+      {
+        "version": "18.0.0",
+        "keywords": [
+          "useEffect"
+        ]
+      },
+      {
+        "version": "18.0.0",
+        "keywords": [
+          "react-dom"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-16.10.1-to-18.0.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "16.10.1",
+    "to_version": "18.0.0",
+    "facts": [
+      {
+        "version": "18.0.0",
+        "keywords": [
+          "useId"
+        ]
+      },
+      {
+        "version": "18.0.0",
+        "keywords": [
+          "useSyncExternalStore"
+        ]
+      },
+      {
+        "version": "18.0.0",
+        "keywords": [
+          "useEffect"
+        ]
+      },
+      {
+        "version": "18.0.0",
+        "keywords": [
+          "react-dom"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-16.14.0-to-17.0.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "16.14.0",
+    "to_version": "17.0.0",
+    "facts": [
+      {
+        "version": "17.0.0",
+        "keywords": [
+          "ReactTestUtils.SimulateNative"
+        ]
+      },
+      {
+        "version": "17.0.0",
+        "keywords": [
+          "unstable_discreteUpdates"
+        ]
+      },
+      {
+        "version": "17.0.0",
+        "keywords": [
+          "unstable_flushDiscreteUpdates"
+        ]
+      },
+      {
+        "version": "17.0.0",
+        "keywords": [
+          "timeoutMs"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react-16.8.6-to-17.0.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "16.8.6",
+    "to_version": "17.0.0",
+    "facts": [
+      {
+        "version": "17.0.0",
+        "keywords": [
+          "ReactTestUtils.SimulateNative"
+        ]
+      },
+      {
+        "version": "17.0.0",
+        "keywords": [
+          "unstable_discreteUpdates"
+        ]
+      },
+      {
+        "version": "17.0.0",
+        "keywords": [
+          "unstable_flushDiscreteUpdates"
+        ]
+      },
+      {
+        "version": "17.0.0",
+        "keywords": [
+          "timeoutMs"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "requests-2.33.1-to-2.34.0",
+    "ecosystem": "pypi",
+    "library": "requests",
+    "from_version": "2.33.1",
+    "to_version": "2.34.0",
+    "facts": [
+      {
+        "version": "2.34.0",
+        "keywords": [
+          "Response.history"
+        ]
+      },
+      {
+        "version": "2.34.0",
+        "keywords": [
+          "no_proxy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "requests-2.30.0-to-2.34.0",
+    "ecosystem": "pypi",
+    "library": "requests",
+    "from_version": "2.30.0",
+    "to_version": "2.34.0",
+    "facts": [
+      {
+        "version": "2.34.0",
+        "keywords": [
+          "Response.history"
+        ]
+      },
+      {
+        "version": "2.34.0",
+        "keywords": [
+          "no_proxy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vite-8.3.8-to-8.4.0",
+    "ecosystem": "npm",
+    "library": "vite",
+    "from_version": "8.3.8",
+    "to_version": "8.4.0",
+    "facts": [
+      {
+        "version": "8.4.0",
+        "keywords": [
+          "configLoader"
+        ]
+      },
+      {
+        "version": "8.4.0",
+        "keywords": [
+          "optimizeDeps.rollupOptions"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vite-8.2.6-to-8.4.0",
+    "ecosystem": "npm",
+    "library": "vite",
+    "from_version": "8.2.6",
+    "to_version": "8.4.0",
+    "facts": [
+      {
+        "version": "8.4.0",
+        "keywords": [
+          "configLoader"
+        ]
+      },
+      {
+        "version": "8.4.0",
+        "keywords": [
+          "optimizeDeps.rollupOptions"
+        ]
+      }
     ]
   }
 ]
