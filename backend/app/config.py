@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     max_upload_bytes: int = 512 * 1024
     cors_origins: str = "http://localhost:3000"
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_api_key: str | None = None
+    llm_model: str = "llama-3.3-70b-versatile"
+    llm_timeout_seconds: int = 60
 
     @field_validator("database_url")
     @classmethod

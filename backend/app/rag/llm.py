@@ -1,0 +1,76 @@
+# Provider-neutral LLM client. Groq, Gemini and Ollama all speak the same OpenAI-style API,
+# so switching provider is only a .env change (LLM_BASE_URL, LLM_API_KEY, LLM_MODEL).
+import json
+from collections.abc import Iterator
+
+import httpx
+
+from app.config import get_settings
+
+
+class LLMError(Exception):
+    """Any LLM failure, with a message that is safe to show to the user."""
+
+
+def _request_parts(system: str, user: str, stream: bool) -> tuple[str, dict, dict]:
+    s = get_settings()
+    if not s.llm_api_key:
+        raise LLMError("LLM_API_KEY is not set in backend/.env.")
+    url = f"{s.llm_base_url.rstrip('/')}/chat/completions"
+    headers = {"Authorization": f"Bearer {s.llm_api_key}", "Content-Type": "application/json"}
+    body = {
+        "model": s.llm_model,
+        "temperature": 0.1,  # low = factual and repeatable, which suits a report built from sources
+        "stream": stream,
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+    }
+    return url, headers, body
+
+
+def _raise_for_status(resp: httpx.Response) -> None:
+    if resp.status_code == 401:
+        raise LLMError("The LLM API key was rejected. Check LLM_API_KEY.")
+    if resp.status_code == 404:
+        raise LLMError("The LLM model was not found. Check LLM_MODEL.")
+    if resp.status_code == 429:
+        raise LLMError("The free LLM quota is used up for now. Try again in a minute.")
+    if resp.status_code >= 400:
+        raise LLMError(f"The LLM provider returned an error ({resp.status_code}).")
+
+
+def generate(system: str, user: str) -> str:
+    """One full answer as text."""
+    url, headers, body = _request_parts(system, user, stream=False)
+    try:
+        resp = httpx.post(url, headers=headers, json=body, timeout=get_settings().llm_timeout_seconds)
+    except httpx.TransportError as exc:
+        raise LLMError("Could not reach the LLM provider.") from exc
+    _raise_for_status(resp)
+    try:
+        return resp.json()["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, ValueError) as exc:
+        raise LLMError("The LLM returned an unexpected response.") from exc
+
+
+def stream_generate(system: str, user: str) -> Iterator[str]:
+    """Yields the answer piece by piece (used later for the streaming chat UI)."""
+    url, headers, body = _request_parts(system, user, stream=True)
+    try:
+        with httpx.stream("POST", url, headers=headers, json=body, timeout=get_settings().llm_timeout_seconds) as resp:
+            if resp.status_code >= 400:
+                resp.read()
+                _raise_for_status(resp)
+            for line in resp.iter_lines():
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    return
+                try:
+                    delta = json.loads(data)["choices"][0]["delta"].get("content")
+                except (KeyError, IndexError, ValueError):
+                    continue
+                if delta:
+                    yield delta
+    except httpx.TransportError as exc:
+        raise LLMError("The connection to the LLM provider was interrupted.") from exc
