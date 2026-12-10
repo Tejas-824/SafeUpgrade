@@ -1,0 +1,28 @@
+[
+  {
+    "id": "react-18.2-to-19.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "18.2.0",
+    "to_version": "19.0.0",
+    "facts": [
+      { "version": "19.0.0", "keywords": ["string refs"] },
+      { "version": "19.0.0", "keywords": ["createFactory"] },
+      { "version": "19.0.0", "keywords": ["createRoot"] },
+      { "version": "19.0.0", "keywords": ["findDOMNode"] },
+      { "version": "19.0.0", "keywords": ["useRef", "initial argument"] }
+    ]
+  },
+  {
+    "id": "react-18.3.1-to-19.0",
+    "ecosystem": "npm",
+    "library": "react",
+    "from_version": "18.3.1",
+    "to_version": "19.0.0",
+    "facts": [
+      { "version": "19.0.0", "keywords": ["string refs"] },
+      { "version": "19.0.0", "keywords": ["createRoot"] },
+      { "version": "19.0.0", "keywords": ["findDOMNode"] }
+    ]
+  }
+]
