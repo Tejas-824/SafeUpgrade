@@ -22,3 +22,8 @@ def embed_documents(texts: list[str]) -> list[list[float]]:
         return []
     # fastembed returns normalized vectors for bge models, so cosine distance in pgvector works properly.
     return [vector.tolist() for vector in _model().embed(texts, batch_size=32)]
+
+def embed_query(text: str) -> list[float]:
+    # Embeds one search question with the same model that embedded the chunks.
+    return next(iter(_model().query_embed(text))).tolist()
+
