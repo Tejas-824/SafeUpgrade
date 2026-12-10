@@ -84,7 +84,7 @@ def test_utf16_bom_file_is_decoded():
         ("package.json", b"[1, 2]", "invalid_structure"),
         ("package.json", b"{}", "no_dependencies"),
         ("requirements.txt", b"# nothing here\n", "no_dependencies"),
-        ("requirements.txt", b"\xff\xfe\xfa\xfb", "bad_encoding"),
+        ("requirements.txt", b"\x80\x81\x82\x83", "bad_encoding"),
     ],
 )
 def test_errors(filename, raw, code):
