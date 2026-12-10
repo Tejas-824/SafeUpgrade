@@ -13,7 +13,9 @@ from app.db import get_db
 from app.errors import DependencyParseError
 from app.models import Chunk, Library, Release
 from app.parsers import parse_dependency_file
-from app.schemas import Ecosystem, LibrarySummary, Page, ParseResult, ReleaseSummary
+from app.schemas import Ecosystem, LibrarySummary, Page, ParseResult, ReleaseSummary, ReportRequest, ReportResponse
+from app.rag.llm import LLMError
+from app.rag.report import build_report
 
 settings = get_settings()
 app = FastAPI(title="SafeUpgrade API", version="0.1.0")
@@ -115,3 +117,15 @@ def list_releases(
     ]
     return Page[ReleaseSummary](items=items, total=total, page=page, page_size=page_size,
                                 pages=max(1, math.ceil(total / page_size)))
+
+@app.post("/api/report", response_model=ReportResponse)
+def create_report(req: ReportRequest, db: Session = Depends(get_db)) -> ReportResponse:
+    # Maps each failure to a clear HTTP status so the UI can show a helpful message.
+    try:
+        return build_report(db, req)
+    except ValueError as exc:       # bad or reversed versions
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except LookupError as exc:      # library not in the knowledge base
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except LLMError as exc:         # quota, bad key, provider down
+        raise HTTPException(status_code=502, detail=str(exc)) from exc

@@ -2,7 +2,7 @@
 from datetime import datetime
 from typing import Generic, Literal, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 Ecosystem = Literal["npm", "pypi"]
 T = TypeVar("T")
@@ -47,3 +47,27 @@ class Page(BaseModel, Generic[T]):
     page: int
     page_size: int
     pages: int
+
+class ReportRequest(BaseModel):
+    ecosystem: Ecosystem
+    library: str = Field(min_length=1, max_length=100)
+    from_version: str = Field(pattern=r"^v?\d+\.\d+\.\d+$")
+    to_version: str = Field(pattern=r"^v?\d+\.\d+\.\d+$")
+
+
+class Citation(BaseModel):
+    id: int                  # the [n] number used inside the report text
+    library: str
+    version: str
+    heading: str | None
+    source_url: str
+    content: str             # the exact chunk, shown when the user clicks the citation
+    cited: bool              # True if the report actually referenced this source
+
+
+class ReportResponse(BaseModel):
+    library: str
+    from_version: str
+    to_version: str
+    report: str
+    citations: list[Citation]    
