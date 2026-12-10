@@ -60,6 +60,7 @@ def fact_is_real(db: Session, s: Scenario, fact: Fact) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate retrieval against known upgrade scenarios.")
     parser.add_argument("--k", type=int, default=8, help="chunks retrieved per scenario (1-50)")
+    parser.add_argument("--mode", choices=["vector", "hybrid"], default="vector", help="retrieval mode to score")
     parser.add_argument("--validate-only", action="store_true", help="only check facts against the DB")
     parser.add_argument("--min-recall", type=float, default=0.0, help="exit with code 1 if recall is below this")
     args = parser.parse_args()
@@ -83,7 +84,7 @@ def main() -> int:
                 continue
 
             try:
-                chunks = retrieve(db, s.ecosystem, s.library, s.from_version, s.to_version, top_k=args.k)
+                chunks = retrieve(db, s.ecosystem, s.library, s.from_version, s.to_version, top_k=args.k, mode=args.mode)
             except (ValueError, LookupError) as exc:
                 print(f"[ERROR] {s.id}: {exc}")
                 total += len(s.facts)
@@ -108,10 +109,9 @@ def main() -> int:
         return 1 if bad_facts else 0
 
     recall = found / total if total else 0.0
-    print(f"\nRetrieval recall@{args.k}: {found}/{total} = {recall:.1%}  ({time.perf_counter() - started:.1f}s)")
-
+    print(f"\nRetrieval recall@{args.k} ({args.mode}): {found}/{total} = {recall:.1%}  ({time.perf_counter() - started:.1f}s)")
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "latest.json").write_text(
+    (RESULTS_DIR / f"{args.mode}-k{args.k}.json").write_text(
         json.dumps(
             {"ran_at": datetime.now(timezone.utc).isoformat(), "k": args.k, "recall": recall, "scenarios": rows},
             indent=2,

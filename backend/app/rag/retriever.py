@@ -1,8 +1,8 @@
-# Step 2 retrieval: finds release-note chunks strictly between the user's old and new version (vector search only).
-# The version window is an exact SQL filter on integer columns; similarity only ranks chunks inside that window.
+# Retrieval inside the user's version window. mode="vector" is the step 2 baseline;
+# mode="hybrid" also runs Postgres full-text search and merges both rankings with Reciprocal Rank Fusion (RRF).
 from dataclasses import dataclass
 
-from sqlalchemy import select, tuple_
+from sqlalchemy import func, literal_column, select, tuple_
 from sqlalchemy.orm import Session
 
 from app.ingestion.embedder import embed_query
@@ -10,7 +10,11 @@ from app.models import Chunk, Library, Release
 from app.parsers.versions import parse_stable
 
 DEFAULT_QUERY = "breaking changes, removed or renamed APIs, deprecations, migration steps required when upgrading"
+KEYWORD_QUERY = "breaking or removed or removes or deprecated or renamed or dropped or migration or migrate or incompatible"
 MAX_TOP_K = 50
+CANDIDATES = 40  # how many chunks each search contributes before merging
+RRF_K = 60       # standard RRF constant: larger = flatter blending of the two rankings
+MODES = ("vector", "hybrid")
 
 
 @dataclass
@@ -21,7 +25,42 @@ class RetrievedChunk:
     heading: str | None
     content: str
     source_url: str
-    distance: float  # cosine distance: lower = more relevant
+    distance: float | None = None  # cosine distance from vector search (None if only keyword search found it)
+    score: float = 0.0             # final ranking score (higher = more relevant)
+
+
+def _window(old: tuple[int, int, int], new: tuple[int, int, int]):
+    # Exact SQL filter on integer columns: old < release <= new.
+    version = tuple_(Release.major, Release.minor, Release.patch)
+    return version > tuple_(*old), version <= tuple_(*new)
+
+
+def _vector_rows(db: Session, lib_id: int, old, new, query: str, limit: int):
+    distance = Chunk.embedding.cosine_distance(embed_query(query))
+    return db.execute(
+        select(Chunk, Release, distance.label("distance"))
+        .join(Release, Release.id == Chunk.release_id)
+        .where(Chunk.library_id == lib_id, *_window(old, new))
+        .order_by(distance).limit(limit)
+    ).all()
+
+
+def _keyword_rows(db: Session, lib_id: int, old, new, limit: int):
+    tsquery = func.websearch_to_tsquery(literal_column("'english'"), KEYWORD_QUERY)
+    rank = func.ts_rank_cd(Chunk.tsv, tsquery)
+    return db.execute(
+        select(Chunk, Release, rank.label("rank"))
+        .join(Release, Release.id == Chunk.release_id)
+        .where(Chunk.library_id == lib_id, *_window(old, new), Chunk.tsv.op("@@")(tsquery))
+        .order_by(rank.desc()).limit(limit)
+    ).all()
+
+
+def _to_chunk(name: str, chunk: Chunk, release: Release, distance: float | None, score: float) -> RetrievedChunk:
+    return RetrievedChunk(
+        chunk_id=chunk.id, library=name, version=release.version, heading=chunk.heading,
+        content=chunk.content, source_url=release.source_url, distance=distance, score=score,
+    )
 
 
 def retrieve(
@@ -32,6 +71,7 @@ def retrieve(
     to_version: str,
     query: str | None = None,
     top_k: int = 12,
+    mode: str = "vector",
 ) -> list[RetrievedChunk]:
     old, new = parse_stable(from_version), parse_stable(to_version)
     if old is None or new is None:
@@ -40,25 +80,29 @@ def retrieve(
         raise ValueError("The target version must be newer than the current version.")
     if not 1 <= top_k <= MAX_TOP_K:
         raise ValueError(f"top_k must be between 1 and {MAX_TOP_K}.")
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of: {', '.join(MODES)}.")
 
     lib = db.scalar(select(Library).where(Library.ecosystem == ecosystem, Library.name == library.strip().lower()))
     if lib is None:
         raise LookupError(f"'{library}' is not in the knowledge base yet.")
 
-    version = tuple_(Release.major, Release.minor, Release.patch)
-    distance = Chunk.embedding.cosine_distance(embed_query(query or DEFAULT_QUERY))
-    rows = db.execute(
-        select(Chunk, Release, distance.label("distance"))
-        .join(Release, Release.id == Chunk.release_id)
-        .where(Chunk.library_id == lib.id, version > tuple_(*old), version <= tuple_(*new))
-        .order_by(distance)
-        .limit(top_k)
-    ).all()
+    limit = top_k if mode == "vector" else CANDIDATES
+    vector_rows = _vector_rows(db, lib.id, old, new, query or DEFAULT_QUERY, limit)
 
-    return [
-        RetrievedChunk(
-            chunk_id=c.id, library=lib.name, version=r.version, heading=c.heading,
-            content=c.content, source_url=r.source_url, distance=float(d),
-        )
-        for c, r, d in rows
-    ]
+    if mode == "vector":
+        return [_to_chunk(lib.name, c, r, float(d), 1.0 - float(d)) for c, r, d in vector_rows]
+
+    # hybrid: merge the two ranked lists with RRF
+    keyword_rows = _keyword_rows(db, lib.id, old, new, CANDIDATES)
+    scores: dict[int, float] = {}
+    found: dict[int, tuple[Chunk, Release, float | None]] = {}
+    for rows, has_distance in ((vector_rows, True), (keyword_rows, False)):
+        for rank, (chunk, release, value) in enumerate(rows, start=1):
+            scores[chunk.id] = scores.get(chunk.id, 0.0) + 1.0 / (RRF_K + rank)
+            previous = found.get(chunk.id)
+            distance = float(value) if has_distance else (previous[2] if previous else None)
+            found[chunk.id] = (chunk, release, distance)
+
+    best = sorted(scores, key=lambda cid: scores[cid], reverse=True)[:top_k]
+    return [_to_chunk(lib.name, *found[cid], scores[cid]) for cid in best]
