@@ -40,7 +40,7 @@ def _format_sources(chunks: list[RetrievedChunk]) -> str:
 
 
 def build_report(db: Session, req: ReportRequest) -> ReportResponse:
-    chunks = retrieve(db, req.ecosystem, req.library, req.from_version, req.to_version, top_k=TOP_K)
+    chunks = retrieve(db, req.ecosystem, req.library, req.from_version, req.to_version, top_k=TOP_K, mode="hybrid")
     base = dict(library=req.library.strip().lower(), from_version=req.from_version, to_version=req.to_version)
 
     if not chunks:

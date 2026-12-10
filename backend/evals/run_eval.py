@@ -60,7 +60,7 @@ def fact_is_real(db: Session, s: Scenario, fact: Fact) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate retrieval against known upgrade scenarios.")
     parser.add_argument("--k", type=int, default=8, help="chunks retrieved per scenario (1-50)")
-    parser.add_argument("--mode", choices=["vector", "hybrid"], default="vector", help="retrieval mode to score")
+    parser.add_argument("--mode", choices=["vector", "hybrid", "rerank"], default="vector", help="retrieval mode to score")
     parser.add_argument("--validate-only", action="store_true", help="only check facts against the DB")
     parser.add_argument("--min-recall", type=float, default=0.0, help="exit with code 1 if recall is below this")
     args = parser.parse_args()

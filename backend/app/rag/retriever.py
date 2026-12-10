@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import func, literal_column, select, tuple_
 from sqlalchemy.orm import Session
-
+from app.rag.reranker import rerank
 from app.ingestion.embedder import embed_query
 from app.models import Chunk, Library, Release
 from app.parsers.versions import parse_stable
@@ -14,7 +14,8 @@ KEYWORD_QUERY = "breaking or removed or removes or deprecated or renamed or drop
 MAX_TOP_K = 50
 CANDIDATES = 40  # how many chunks each search contributes before merging
 RRF_K = 60       # standard RRF constant: larger = flatter blending of the two rankings
-MODES = ("vector", "hybrid")
+MODES = ("vector", "hybrid", "rerank")
+RERANK_POOL = 30  # hybrid candidates passed to the reranker
 
 
 @dataclass
@@ -104,5 +105,9 @@ def retrieve(
             distance = float(value) if has_distance else (previous[2] if previous else None)
             found[chunk.id] = (chunk, release, distance)
 
-    best = sorted(scores, key=lambda cid: scores[cid], reverse=True)[:top_k]
-    return [_to_chunk(lib.name, *found[cid], scores[cid]) for cid in best]
+    pool = RERANK_POOL if mode == "rerank" else top_k
+    best = sorted(scores, key=lambda cid: scores[cid], reverse=True)[:pool]
+    results = [_to_chunk(lib.name, *found[cid], scores[cid]) for cid in best]
+    if mode == "rerank":
+        results = rerank(query or DEFAULT_QUERY, results)[:top_k]
+    return results
