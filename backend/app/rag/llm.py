@@ -1,6 +1,6 @@
 # Provider-neutral LLM client. Groq, Gemini and Ollama all speak the same OpenAI-style API,
 # so switching provider is only a .env change (LLM_BASE_URL, LLM_API_KEY, LLM_MODEL).
-import json
+import json, time
 from collections.abc import Iterator
 
 import httpx
@@ -39,20 +39,41 @@ def _raise_for_status(resp: httpx.Response) -> None:
     if resp.status_code >= 400:
         raise LLMError(f"The LLM provider returned an error ({resp.status_code}).")
 
+    RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+def _retry_delay(resp: httpx.Response) -> float:
+    """Wait before the one retry: the provider's Retry-After hint, kept between 1 and 8 seconds."""
+    try:
+        return min(8.0, max(1.0, float(resp.headers.get("retry-after", "2"))))
+    except ValueError:
+        return 2.0
+
 
 def generate(system: str, user: str) -> str:
-    """One full answer as text."""
+    """One full answer as text. Retries once on a rate limit or a temporary provider error."""
     url, headers, body = _request_parts(system, user, stream=False)
-    try:
-        resp = httpx.post(url, headers=headers, json=body, timeout=get_settings().llm_timeout_seconds)
-    except httpx.TransportError as exc:
-        raise LLMError("Could not reach the LLM provider.") from exc
+    timeout = get_settings().llm_timeout_seconds
+    resp: httpx.Response | None = None
+    for attempt in (1, 2):
+        try:
+            resp = httpx.post(url, headers=headers, json=body, timeout=timeout)
+        except httpx.TransportError as exc:
+            if attempt == 2:
+                raise LLMError("Could not reach the LLM provider.") from exc
+            time.sleep(2)
+            continue
+        if resp.status_code in RETRY_STATUS and attempt == 1:
+            time.sleep(_retry_delay(resp))
+            continue
+        break
+    if resp is None:
+        raise LLMError("Could not reach the LLM provider.")
     _raise_for_status(resp)
     try:
         return resp.json()["choices"][0]["message"]["content"] or ""
     except (KeyError, IndexError, ValueError) as exc:
         raise LLMError("The LLM returned an unexpected response.") from exc
-
 
 def stream_generate(system: str, user: str) -> Iterator[str]:
     """Yields the answer piece by piece (used later for the streaming chat UI)."""

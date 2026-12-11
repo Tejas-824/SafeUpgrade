@@ -81,3 +81,8 @@ class ReportResponse(BaseModel):
     note_url: str | None = None
     cached: bool = False
     citations: list[Citation]
+
+class TargetSuggestions(BaseModel):
+    latest: str | None            # newest release we have
+    latest_in_major: str | None   # newest release inside the user's current major (the safe default)
+    next_major: str | None        # newest release of the next major version, if one exists

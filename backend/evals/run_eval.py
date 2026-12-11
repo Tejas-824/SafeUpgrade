@@ -61,6 +61,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate retrieval against known upgrade scenarios.")
     parser.add_argument("--k", type=int, default=8, help="chunks retrieved per scenario (1-50)")
     parser.add_argument("--mode", choices=["vector", "hybrid", "rerank"], default="vector", help="retrieval mode to score")
+    parser.add_argument("--keep-noise", action="store_true", help="include docs/chore/CI sections (old behaviour)")
     parser.add_argument("--validate-only", action="store_true", help="only check facts against the DB")
     parser.add_argument("--min-recall", type=float, default=0.0, help="exit with code 1 if recall is below this")
     args = parser.parse_args()
@@ -84,7 +85,7 @@ def main() -> int:
                 continue
 
             try:
-                chunks = retrieve(db, s.ecosystem, s.library, s.from_version, s.to_version, top_k=args.k, mode=args.mode)
+                chunks = retrieve(db, s.ecosystem, s.library, s.from_version, s.to_version, top_k=args.k, mode=args.mode, exclude_noise=not args.keep_noise)
             except (ValueError, LookupError) as exc:
                 print(f"[ERROR] {s.id}: {exc}")
                 total += len(s.facts)

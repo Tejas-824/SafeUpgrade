@@ -8,13 +8,14 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from app.cache.store import QuotaError
+from app.rag.targets import suggest_targets
 
 from app.config import get_settings
 from app.db import get_db
 from app.errors import DependencyParseError
 from app.models import Chunk, Library, Release
 from app.parsers import parse_dependency_file
-from app.schemas import Ecosystem, LibrarySummary, Page, ParseResult, ReleaseSummary, ReportRequest, ReportResponse
+from app.schemas import Ecosystem, LibrarySummary, Page, ParseResult, ReleaseSummary, ReportRequest, ReportResponse, TargetSuggestions
 from app.rag.llm import LLMError
 from app.rag.report import build_report
 
@@ -132,4 +133,19 @@ def create_report(req: ReportRequest, db: Session = Depends(get_db)) -> ReportRe
         raise HTTPException(status_code=429, detail=str(exc)) from exc
     except LLMError as exc:         # provider quota, bad key, provider down
         raise HTTPException(status_code=502, detail=str(exc)) from exc
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+@app.get("/api/targets", response_model=TargetSuggestions)
+def get_targets(
+    ecosystem: Ecosystem,
+    library: str = Query(..., min_length=1, max_length=100),
+    current: str = Query(..., pattern=r"^v?\d+\.\d+\.\d+$"),
+    db: Session = Depends(get_db),
+) -> TargetSuggestions:
+    # Quick-pick upgrade targets for one library (latest in my major, next major, latest).
+    try:
+        return suggest_targets(db, ecosystem, library, current)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+    

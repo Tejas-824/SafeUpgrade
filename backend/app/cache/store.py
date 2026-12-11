@@ -4,7 +4,7 @@
 import hashlib
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -74,3 +74,9 @@ def reserve_llm_call(db: Session) -> None:
             "Saved reports still work. Try again tomorrow."
         )
     db.commit()
+
+def refund_llm_call(db: Session) -> None:
+    """Gives back today's count when an AI call failed, so errors don't eat the free quota."""
+    today = datetime.now(timezone.utc).date()
+    db.execute(update(LlmUsage).where(LlmUsage.day == today, LlmUsage.calls > 0).values(calls=LlmUsage.calls - 1))
+    db.commit()    

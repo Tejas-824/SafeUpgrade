@@ -1,21 +1,28 @@
-# Retrieval inside the user's version window. mode="vector" is the step 2 baseline;
-# mode="hybrid" also runs Postgres full-text search and merges both rankings with Reciprocal Rank Fusion (RRF).
+# Retrieval inside the user's version window: vector, hybrid (vector + keyword, merged with RRF), or hybrid + rerank.
+# Chunks under Documentation / Chores / CI / Internal headings are dropped by default: they are not breaking changes.
+import re
 from dataclasses import dataclass
 
-from sqlalchemy import func, literal_column, select, tuple_
+from sqlalchemy import func, literal_column, or_, select, true, tuple_
 from sqlalchemy.orm import Session
-from app.rag.reranker import rerank
+
 from app.ingestion.embedder import embed_query
 from app.models import Chunk, Library, Release
 from app.parsers.versions import parse_stable
+from app.rag.reranker import rerank
 
 DEFAULT_QUERY = "breaking changes, removed or renamed APIs, deprecations, migration steps required when upgrading"
 KEYWORD_QUERY = "breaking or removed or removes or deprecated or renamed or dropped or migration or migrate or incompatible"
 MAX_TOP_K = 50
-CANDIDATES = 40  # how many chunks each search contributes before merging
-RRF_K = 60       # standard RRF constant: larger = flatter blending of the two rankings
-MODES = ("vector", "hybrid", "rerank")
+CANDIDATES = 40   # how many chunks each search contributes before merging
+RRF_K = 60        # standard Reciprocal Rank Fusion constant
 RERANK_POOL = 30  # hybrid candidates passed to the reranker
+MODES = ("vector", "hybrid", "rerank")
+
+# Same idea twice: one regex for Postgres (\y = word boundary) and one for Python.
+NOISE_SQL = r"^[^a-z]*(documentation|docs?|chores?|internal|ci|tests?|build|miscellaneous|misc)\y"
+NOISE_PY = re.compile(r"^\W*(documentation|docs?|chores?|internal|ci|tests?|build|miscellaneous|misc)\b", re.I)
+_ANCHOR_WORDS = ("break", "migrat", "remov", "deprecat", "upgrad")
 
 
 @dataclass
@@ -26,7 +33,7 @@ class RetrievedChunk:
     heading: str | None
     content: str
     source_url: str
-    distance: float | None = None  # cosine distance from vector search (None if only keyword search found it)
+    distance: float | None = None  # cosine distance (None if only keyword search found it)
     score: float = 0.0             # final ranking score (higher = more relevant)
 
 
@@ -36,23 +43,30 @@ def _window(old: tuple[int, int, int], new: tuple[int, int, int]):
     return version > tuple_(*old), version <= tuple_(*new)
 
 
-def _vector_rows(db: Session, lib_id: int, old, new, query: str, limit: int):
+def _signal_only(exclude_noise: bool):
+    # Keeps chunks with no heading, drops chunks whose heading says docs/chore/CI/internal.
+    if not exclude_noise:
+        return true()
+    return or_(Chunk.heading.is_(None), Chunk.heading.op("!~*")(NOISE_SQL))
+
+
+def _vector_rows(db: Session, lib_id: int, old, new, query: str, limit: int, exclude_noise: bool):
     distance = Chunk.embedding.cosine_distance(embed_query(query))
     return db.execute(
         select(Chunk, Release, distance.label("distance"))
         .join(Release, Release.id == Chunk.release_id)
-        .where(Chunk.library_id == lib_id, *_window(old, new))
+        .where(Chunk.library_id == lib_id, *_window(old, new), _signal_only(exclude_noise))
         .order_by(distance).limit(limit)
     ).all()
 
 
-def _keyword_rows(db: Session, lib_id: int, old, new, limit: int):
+def _keyword_rows(db: Session, lib_id: int, old, new, limit: int, exclude_noise: bool):
     tsquery = func.websearch_to_tsquery(literal_column("'english'"), KEYWORD_QUERY)
     rank = func.ts_rank_cd(Chunk.tsv, tsquery)
     return db.execute(
         select(Chunk, Release, rank.label("rank"))
         .join(Release, Release.id == Chunk.release_id)
-        .where(Chunk.library_id == lib_id, *_window(old, new), Chunk.tsv.op("@@")(tsquery))
+        .where(Chunk.library_id == lib_id, *_window(old, new), _signal_only(exclude_noise), Chunk.tsv.op("@@")(tsquery))
         .order_by(rank.desc()).limit(limit)
     ).all()
 
@@ -73,6 +87,7 @@ def retrieve(
     query: str | None = None,
     top_k: int = 12,
     mode: str = "vector",
+    exclude_noise: bool = True,
 ) -> list[RetrievedChunk]:
     old, new = parse_stable(from_version), parse_stable(to_version)
     if old is None or new is None:
@@ -89,13 +104,13 @@ def retrieve(
         raise LookupError(f"'{library}' is not in the knowledge base yet.")
 
     limit = top_k if mode == "vector" else CANDIDATES
-    vector_rows = _vector_rows(db, lib.id, old, new, query or DEFAULT_QUERY, limit)
+    vector_rows = _vector_rows(db, lib.id, old, new, query or DEFAULT_QUERY, limit, exclude_noise)
 
     if mode == "vector":
         return [_to_chunk(lib.name, c, r, float(d), 1.0 - float(d)) for c, r, d in vector_rows]
 
     # hybrid: merge the two ranked lists with RRF
-    keyword_rows = _keyword_rows(db, lib.id, old, new, CANDIDATES)
+    keyword_rows = _keyword_rows(db, lib.id, old, new, CANDIDATES, exclude_noise)
     scores: dict[int, float] = {}
     found: dict[int, tuple[Chunk, Release, float | None]] = {}
     for rows, has_distance in ((vector_rows, True), (keyword_rows, False)):
@@ -111,8 +126,6 @@ def retrieve(
     if mode == "rerank":
         results = rerank(query or DEFAULT_QUERY, results)[:top_k]
     return results
-
-_ANCHOR_WORDS = ("break", "migrat", "remov", "deprecat", "upgrad")
 
 
 def get_window(db: Session, ecosystem: str, library: str, from_version: str, to_version: str):
@@ -141,8 +154,9 @@ def anchor_chunks(db: Session, lib: Library, releases: list[Release], old: tuple
     newest_first = list(firsts.values())[-2:][::-1]  # at most the two newest majors
     out: list[RetrievedChunk] = []
     for release in newest_first:
-        rows = db.scalars(select(Chunk).where(Chunk.release_id == release.id).order_by(Chunk.chunk_index)).all()
+        all_rows = db.scalars(select(Chunk).where(Chunk.release_id == release.id).order_by(Chunk.chunk_index)).all()
+        rows = [c for c in all_rows if not NOISE_PY.match(c.heading or "")]
         flagged = [c for c in rows if c.heading and any(w in c.heading.lower() for w in _ANCHOR_WORDS)]
-        for chunk in (flagged or rows)[:2]:
+        for chunk in (flagged or rows or all_rows)[:2]:
             out.append(_to_chunk(lib.name, chunk, release, None, 1.0))
     return out[:limit]
