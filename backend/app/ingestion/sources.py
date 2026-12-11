@@ -20,4 +20,5 @@ SOURCES: list[Source] = [
     Source("pypi", "pydantic", "pydantic/pydantic"),
     Source("pypi", "fastapi", "fastapi/fastapi"),
     Source("pypi", "requests", "psf/requests"),
+    Source("npm", "tailwindcss", "tailwindlabs/tailwindcss"),
 ]

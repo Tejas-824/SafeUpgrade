@@ -47,11 +47,19 @@ export interface Citation {
   content: string;
   cited: boolean;
 }
+export type ReportVerdict = "safe" | "caution" | "breaks" | "unsure";
 export interface ReportResponse {
   library: string;
   from_version: string;
   to_version: string;
-  report: string;
+  verdict: ReportVerdict;
+  headline: string;
+  fixes: string[];
+  details: string;
+  major_jump: boolean;
+  note: string | null;
+  note_url: string | null;
+  cached: boolean;
   citations: Citation[];
 }
 

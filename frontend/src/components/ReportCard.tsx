@@ -1,7 +1,8 @@
+// One crash-test result: library header with stamp, headline, top fixes, and details/sources shown on demand.
 "use client";
 import { useCallback, useMemo, useState } from "react";
 import type { Ecosystem, ReportResponse } from "@/lib/api";
-import { linkCitations, verdictOf } from "@/lib/report";
+import { linkCitations } from "@/lib/report";
 import CitationDrawer from "./CitationDrawer";
 import Markdown from "./Markdown";
 import Notice from "./Notice";
@@ -18,28 +19,21 @@ export interface ReportJob {
   error?: string;
 }
 
+const TOGGLE =
+  "rounded-lg border-2 border-ink bg-paper px-3 py-1.5 text-sm font-bold shadow-lab-sm transition hover:bg-mustard/50";
+
 export default function ReportCard({ job, onRetry }: { job: ReportJob; onRetry: (key: string) => void }) {
   const [openId, setOpenId] = useState<number | null>(null);
+  const [showDetails, setShowDetails] = useState(false);
+  const [showSources, setShowSources] = useState(false);
   const close = useCallback(() => setOpenId(null), []);
 
   const result = job.result;
-  const verdict = result ? verdictOf(result.report, result.citations.length) : null;
-  const markdown = useMemo(() => (result ? linkCitations(result.report) : ""), [result]);
+  const fixesMd = useMemo(() => (result ? linkCitations(result.fixes.map((f) => `- ${f}`).join("\n")) : ""), [result]);
+  const detailsMd = useMemo(() => (result ? linkCitations(result.details) : ""), [result]);
   const validIds = useMemo(() => new Set(result?.citations.map((c) => c.id) ?? []), [result]);
   const active = result?.citations.find((c) => c.id === openId) ?? null;
-  const used = result?.citations.filter((c) => c.cited) ?? [];
-  const unused = result?.citations.filter((c) => !c.cited) ?? [];
-
-  const chip = (id: number, label: string) => (
-    <button
-      key={id}
-      type="button"
-      onClick={() => setOpenId(id)}
-      className="max-w-[18rem] truncate rounded-md border-2 border-ink bg-paper px-2 py-1 font-mono text-xs font-semibold shadow-lab-sm transition hover:bg-mustard"
-    >
-      [{id}] {label}
-    </button>
-  );
+  const usedCount = result?.citations.filter((c) => c.cited).length ?? 0;
 
   return (
     <article className="rounded-2xl border-2 border-ink bg-paper p-5 shadow-lab sm:p-6">
@@ -50,7 +44,7 @@ export default function ReportCard({ job, onRetry }: { job: ReportJob; onRetry: 
             {job.from} → {job.to}
           </p>
         </div>
-        {verdict && <Stamp verdict={verdict} />}
+        {result && <Stamp verdict={result.verdict} />}
       </header>
 
       <div className="mt-4" aria-live="polite">
@@ -62,7 +56,6 @@ export default function ReportCard({ job, onRetry }: { job: ReportJob; onRetry: 
             <div className="mt-3 space-y-2" aria-hidden="true">
               <div className="h-3 w-5/6 animate-pulse rounded bg-line" />
               <div className="h-3 w-2/3 animate-pulse rounded bg-line" />
-              <div className="h-3 w-3/4 animate-pulse rounded bg-line" />
             </div>
           </div>
         )}
@@ -87,29 +80,79 @@ export default function ReportCard({ job, onRetry }: { job: ReportJob; onRetry: 
 
         {job.status === "done" && result && (
           <>
-            <Markdown onCite={setOpenId} validIds={validIds}>
-              {markdown}
-            </Markdown>
+            {result.cached && (
+              <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-muted">Saved answer · instant</p>
+            )}
+            <p className="font-display text-xl font-semibold leading-snug">{result.headline}</p>
 
-            {used.length > 0 && (
-              <div className="mt-5 border-t-2 border-line pt-4">
-                <p className="font-mono text-xs uppercase tracking-widest text-muted">Sources used</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {used.map((c) => chip(c.id, `${c.version}${c.heading ? ` · ${c.heading}` : ""}`))}
-                </div>
+            {result.note && (
+              <div className="mt-4">
+                <Notice tone="warn" title="Read this too">
+                  {result.note}{" "}
+                  {result.note_url && (
+                    <a
+                      href={result.note_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold underline decoration-ink decoration-2 underline-offset-2"
+                    >
+                      Open the release notes ↗
+                    </a>
+                  )}
+                </Notice>
               </div>
             )}
-            {unused.length > 0 && (
-              <details className="mt-4">
-                <summary className="cursor-pointer text-sm font-semibold text-muted">
-                  Other notes we looked at ({unused.length})
-                </summary>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {unused.map((c) => chip(c.id, `${c.version}${c.heading ? ` · ${c.heading}` : ""}`))}
-                </div>
-              </details>
+
+            {result.fixes.length > 0 ? (
+              <div className="mt-5">
+                <p className="font-mono text-xs uppercase tracking-widest text-muted">Fix these first</p>
+                <Markdown onCite={setOpenId} validIds={validIds}>
+                  {fixesMd}
+                </Markdown>
+              </div>
+            ) : (
+              result.verdict === "safe" && <p className="mt-4 text-sm text-muted">Nothing to fix in the notes we checked.</p>
             )}
-            <p className="mt-4 text-xs text-muted">Written by an AI from the notes above. Check the sources before you ship.</p>
+
+            <div className="mt-5 flex flex-wrap gap-3">
+              {result.details && (
+                <button type="button" className={TOGGLE} aria-expanded={showDetails} onClick={() => setShowDetails((v) => !v)}>
+                  {showDetails ? "Hide details" : "Show details"}
+                </button>
+              )}
+              {result.citations.length > 0 && (
+                <button type="button" className={TOGGLE} aria-expanded={showSources} onClick={() => setShowSources((v) => !v)}>
+                  {showSources ? "Hide sources" : `Sources (${usedCount})`}
+                </button>
+              )}
+            </div>
+
+            {showDetails && result.details && (
+              <div className="mt-4 rounded-xl border-2 border-line bg-cream/60 p-4">
+                <Markdown onCite={setOpenId} validIds={validIds}>
+                  {detailsMd}
+                </Markdown>
+              </div>
+            )}
+
+            {showSources && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {result.citations.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setOpenId(c.id)}
+                    className={`max-w-[18rem] truncate rounded-md border-2 border-ink bg-paper px-2 py-1 font-mono text-xs font-semibold shadow-lab-sm transition hover:bg-mustard ${
+                      c.cited ? "" : "opacity-60"
+                    }`}
+                  >
+                    [{c.id}] {c.version}
+                    {c.heading ? ` · ${c.heading}` : ""}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="mt-4 text-xs text-muted">Written by an AI from the release notes. Check the sources before you ship.</p>
           </>
         )}
       </div>

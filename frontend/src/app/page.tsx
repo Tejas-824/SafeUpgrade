@@ -14,10 +14,10 @@ import {
   type LibrarySummary,
   type ParseResult,
 } from "@/lib/api";
-import { verdictOf, type Verdict } from "@/lib/report";
+import type { Verdict } from "@/lib/report";
 import { depKey, targetIssue } from "@/lib/versions";
 
-const MAX_PER_RUN = 5; // protects the free LLM quota
+const MAX_PER_RUN = 3; // protects the free LLM quota
 
 const STEPS = [
   ["1", "Drop your file", "We read your dependencies and current versions."],
@@ -171,10 +171,10 @@ export default function Home() {
   const finished = jobs.filter((j) => j.status === "done" || j.status === "error").length;
   const tally = jobs.reduce(
     (acc, j) => {
-      if (j.result) acc[verdictOf(j.result.report, j.result.citations.length)] += 1;
+      if (j.result) acc[j.result.verdict] += 1;
       return acc;
     },
-    { safe: 0, caution: 0, breaks: 0, nodata: 0 } as Record<Verdict, number>,
+    { safe: 0, caution: 0, breaks: 0, unsure: 0, nodata: 0 } as Record<Verdict, number>,
   );
 
   return (
@@ -311,7 +311,7 @@ export default function Home() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="font-display text-3xl font-bold">Crash-test results</h2>
             <p className="font-mono text-sm text-muted">
-              {tally.breaks} breaks · {tally.caution} caution · {tally.safe} safe
+              {tally.breaks} breaks · {tally.caution} caution · {tally.safe} safe · {tally.unsure} unsure
             </p>
           </div>
           <div className="mt-6 space-y-6">
