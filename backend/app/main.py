@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
+from app.cache.store import QuotaError
 
 from app.config import get_settings
 from app.db import get_db
@@ -127,5 +128,8 @@ def create_report(req: ReportRequest, db: Session = Depends(get_db)) -> ReportRe
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except LookupError as exc:      # library not in the knowledge base
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except LLMError as exc:         # quota, bad key, provider down
+    except QuotaError as exc:       # today's free AI limit reached
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    except LLMError as exc:         # provider quota, bad key, provider down
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
         raise HTTPException(status_code=502, detail=str(exc)) from exc

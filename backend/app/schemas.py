@@ -65,9 +65,19 @@ class Citation(BaseModel):
     cited: bool              # True if the report actually referenced this source
 
 
+Verdict = Literal["safe", "caution", "breaks", "unsure"]
+
+
 class ReportResponse(BaseModel):
     library: str
     from_version: str
     to_version: str
-    report: str
-    citations: list[Citation]    
+    verdict: Verdict
+    headline: str            # one plain sentence
+    fixes: list[str]         # at most 5 one-line fixes, each ending in a [n] citation
+    details: str             # longer markdown, hidden by default in the UI
+    major_jump: bool
+    note: str | None = None  # honesty warning (major jump, partial coverage)
+    note_url: str | None = None
+    cached: bool = False
+    citations: list[Citation]

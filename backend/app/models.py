@@ -1,8 +1,8 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import CheckConstraint, Computed, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
-from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy import CheckConstraint, Computed, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.config import EMBEDDING_DIM
@@ -67,3 +67,30 @@ class Chunk(Base):
     embedding = mapped_column(Vector(EMBEDDING_DIM), nullable=False)  # semantic search
     # Postgres keeps this full-text column in sync automatically (keyword search).
     tsv = mapped_column(TSVECTOR, Computed("to_tsvector('english', content)", persisted=True))
+
+class ReportCache(Base):
+    """A finished report, stored so the same upgrade question never calls the AI twice."""
+    __tablename__ = "report_cache"
+    __table_args__ = (
+        UniqueConstraint("cache_key", name="uq_report_cache_key"),
+        CheckConstraint("hits >= 0", name="ck_report_cache_hits"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cache_key: Mapped[str] = mapped_column(String(64))
+    ecosystem: Mapped[str] = mapped_column(String(10))
+    library: Mapped[str] = mapped_column(String(100))
+    from_version: Mapped[str] = mapped_column(String(50))
+    to_version: Mapped[str] = mapped_column(String(50))
+    payload = mapped_column(JSONB, nullable=False)
+    hits: Mapped[int] = mapped_column(Integer, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class LlmUsage(Base):
+    """How many fresh AI reports were generated on each day (protects the free quota)."""
+    __tablename__ = "llm_usage"
+    __table_args__ = (CheckConstraint("calls >= 0", name="ck_llm_usage_calls"),)
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    calls: Mapped[int] = mapped_column(Integer, server_default="0")    

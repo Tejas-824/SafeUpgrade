@@ -24,6 +24,8 @@ def _request_parts(system: str, user: str, stream: bool) -> tuple[str, dict, dic
         "stream": stream,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
     }
+    if s.llm_reasoning_effort:
+       body["reasoning_effort"] = s.llm_reasoning_effort
     return url, headers, body
 
 

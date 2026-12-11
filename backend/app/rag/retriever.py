@@ -111,3 +111,38 @@ def retrieve(
     if mode == "rerank":
         results = rerank(query or DEFAULT_QUERY, results)[:top_k]
     return results
+
+_ANCHOR_WORDS = ("break", "migrat", "remov", "deprecat", "upgrad")
+
+
+def get_window(db: Session, ecosystem: str, library: str, from_version: str, to_version: str):
+    """Validates the range, finds the library, and returns every stored release inside it (oldest first)."""
+    old, new = parse_stable(from_version), parse_stable(to_version)
+    if old is None or new is None:
+        raise ValueError("Versions must look like 1.2.3.")
+    if old >= new:
+        raise ValueError("The target version must be newer than the current version.")
+    lib = db.scalar(select(Library).where(Library.ecosystem == ecosystem, Library.name == library.strip().lower()))
+    if lib is None:
+        raise LookupError(f"'{library}' is not in the knowledge base yet.")
+    releases = db.scalars(
+        select(Release).where(Release.library_id == lib.id, *_window(old, new))
+        .order_by(Release.major, Release.minor, Release.patch)
+    ).all()
+    return lib, old, new, list(releases)
+
+
+def anchor_chunks(db: Session, lib: Library, releases: list[Release], old: tuple[int, int, int], limit: int = 3):
+    """The first release of each new major version in the window: that is where the biggest changes are announced."""
+    firsts: dict[int, Release] = {}
+    for release in releases:  # oldest first
+        if release.major > old[0] and release.major not in firsts:
+            firsts[release.major] = release
+    newest_first = list(firsts.values())[-2:][::-1]  # at most the two newest majors
+    out: list[RetrievedChunk] = []
+    for release in newest_first:
+        rows = db.scalars(select(Chunk).where(Chunk.release_id == release.id).order_by(Chunk.chunk_index)).all()
+        flagged = [c for c in rows if c.heading and any(w in c.heading.lower() for w in _ANCHOR_WORDS)]
+        for chunk in (flagged or rows)[:2]:
+            out.append(_to_chunk(lib.name, chunk, release, None, 1.0))
+    return out[:limit]
