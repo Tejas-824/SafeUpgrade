@@ -10,6 +10,7 @@ from sqlalchemy import select
 from app.db import SessionLocal
 from app.models import Chunk, Library, Release
 from evals.run_eval import SCENARIOS_FILE
+from app.rag.retriever import NOISE_PY
 
 SIGNAL = re.compile(r"remov|breaking|deprecat|renam|drop|no longer|replac|require", re.I)
 CODE = re.compile(r"`([A-Za-z_][\w.\-/@]{3,40})`")
@@ -31,7 +32,10 @@ def is_good(name: str) -> bool:
 
 
 def facts_for(db, release: Release, max_facts: int) -> list[dict]:
-    texts = db.scalars(select(Chunk.content).where(Chunk.release_id == release.id).order_by(Chunk.chunk_index)).all()
+    rows = db.execute(
+        select(Chunk.heading, Chunk.content).where(Chunk.release_id == release.id).order_by(Chunk.chunk_index)
+    ).all()
+    texts = [content for heading, content in rows if not NOISE_PY.match(heading or "")]
     seen: set[str] = set()
     facts: list[dict] = []
     for text in texts:

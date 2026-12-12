@@ -84,18 +84,6 @@
         "keywords": [
           "minimatch@11.0.1"
         ]
-      },
-      {
-        "version": "10.15.0",
-        "keywords": [
-          "fs-teardown"
-        ]
-      },
-      {
-        "version": "10.15.0",
-        "keywords": [
-          "require-meta-docs-recommended"
-        ]
       }
     ]
   },
@@ -116,84 +104,6 @@
         "version": "10.15.0",
         "keywords": [
           "minimatch@11.0.1"
-        ]
-      },
-      {
-        "version": "10.15.0",
-        "keywords": [
-          "fs-teardown"
-        ]
-      },
-      {
-        "version": "10.15.0",
-        "keywords": [
-          "require-meta-docs-recommended"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "eslint-10.11.0-to-10.12.0",
-    "ecosystem": "npm",
-    "library": "eslint",
-    "from_version": "10.11.0",
-    "to_version": "10.12.0",
-    "facts": [
-      {
-        "version": "10.12.0",
-        "keywords": [
-          "one-var"
-        ]
-      },
-      {
-        "version": "10.12.0",
-        "keywords": [
-          "separateRequires"
-        ]
-      },
-      {
-        "version": "10.12.0",
-        "keywords": [
-          "CLAUDE.md"
-        ]
-      },
-      {
-        "version": "10.12.0",
-        "keywords": [
-          "AGENTS.md"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "eslint-10.4.1-to-10.12.0",
-    "ecosystem": "npm",
-    "library": "eslint",
-    "from_version": "10.4.1",
-    "to_version": "10.12.0",
-    "facts": [
-      {
-        "version": "10.12.0",
-        "keywords": [
-          "one-var"
-        ]
-      },
-      {
-        "version": "10.12.0",
-        "keywords": [
-          "separateRequires"
-        ]
-      },
-      {
-        "version": "10.12.0",
-        "keywords": [
-          "CLAUDE.md"
-        ]
-      },
-      {
-        "version": "10.12.0",
-        "keywords": [
-          "AGENTS.md"
         ]
       }
     ]
@@ -314,72 +224,6 @@
         "version": "16.5.0",
         "keywords": [
           "NextNodeServer.renderHTML"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "next-16.3.8-to-16.4.0",
-    "ecosystem": "npm",
-    "library": "next",
-    "from_version": "16.3.8",
-    "to_version": "16.4.0",
-    "facts": [
-      {
-        "version": "16.4.0",
-        "keywords": [
-          "waitForAllReady"
-        ]
-      },
-      {
-        "version": "16.4.0",
-        "keywords": [
-          "isStaticGeneration"
-        ]
-      },
-      {
-        "version": "16.4.0",
-        "keywords": [
-          "executionMode"
-        ]
-      },
-      {
-        "version": "16.4.0",
-        "keywords": [
-          "config.experimental.appNewScrollHandler"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "next-16.2.12-to-16.4.0",
-    "ecosystem": "npm",
-    "library": "next",
-    "from_version": "16.2.12",
-    "to_version": "16.4.0",
-    "facts": [
-      {
-        "version": "16.4.0",
-        "keywords": [
-          "waitForAllReady"
-        ]
-      },
-      {
-        "version": "16.4.0",
-        "keywords": [
-          "isStaticGeneration"
-        ]
-      },
-      {
-        "version": "16.4.0",
-        "keywords": [
-          "executionMode"
-        ]
-      },
-      {
-        "version": "16.4.0",
-        "keywords": [
-          "config.experimental.appNewScrollHandler"
         ]
       }
     ]
