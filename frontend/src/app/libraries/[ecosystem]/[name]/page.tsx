@@ -1,8 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import Notice from "@/components/Notice";
+import { Suspense, useEffect, useState } from "react";import Notice from "@/components/Notice";
 import Pagination from "@/components/Pagination";
 import { ApiError, listReleases, type Ecosystem, type Page, type ReleaseSummary } from "@/lib/api";
 
@@ -26,7 +25,7 @@ interface Result {
   error: string | null;
 }
 
-export default function ReleasesPage() {
+function ReleasesContent() {
   const params = useParams<{ ecosystem: string; name: string }>();
   const name = safeDecode(params.name);
   const valid = params.ecosystem === "npm" || params.ecosystem === "pypi";
@@ -116,5 +115,20 @@ export default function ReleasesPage() {
         </div>
       )}
     </main>
+  );
+}
+
+export default function ReleasesPage() {
+  // useParams() needs a Suspense boundary so Next.js 16 can prerender the page shell.
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-5xl px-5 pb-24 pt-12">
+          <div className="h-10 w-48 animate-pulse rounded bg-line" aria-hidden="true" />
+        </main>
+      }
+    >
+      <ReleasesContent />
+    </Suspense>
   );
 }

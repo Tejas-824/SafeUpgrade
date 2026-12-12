@@ -1,5 +1,8 @@
+// Root layout: fonts, page metadata, and the shared header, footer and scroll helper around every page.
+// Header and BackToTop read the current URL, so Next.js 16 requires them to sit inside <Suspense>.
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Suspense } from "react";
 import BackToTop from "@/components/BackToTop";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -19,10 +22,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body className="flex min-h-screen flex-col font-sans">
-        <Header />
+        <Suspense fallback={<div className="h-[57px] border-b-2 border-ink bg-cream" />}>
+          <Header />
+        </Suspense>
         <div className="flex-1">{children}</div>
         <Footer />
-        <BackToTop />
+        <Suspense fallback={null}>
+          <BackToTop />
+        </Suspense>
       </body>
     </html>
   );
