@@ -1,3 +1,4 @@
+// Home page: upload a dependency file, confirm current versions, pick targets, run the crash test, read cited reports.
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DependencyTable from "@/components/DependencyTable";
@@ -9,6 +10,7 @@ import {
   ApiError,
   checkHealth,
   createReport,
+  getTargets,
   listLibraries,
   parseDependencyFile,
   type LibrarySummary,
@@ -18,10 +20,11 @@ import type { Verdict } from "@/lib/report";
 import { depKey, targetIssue } from "@/lib/versions";
 
 const MAX_PER_RUN = 3; // protects the free LLM quota
+const clean = (value: string) => value.trim().replace(/^v/, "");
 
 const STEPS = [
   ["1", "Drop your file", "We read your dependencies and current versions."],
-  ["2", "Pick targets", "Choose the versions you want to upgrade to."],
+  ["2", "Pick targets", "Check your versions and choose where to upgrade to."],
   ["3", "Read the report", "Every claim links to a real release note."],
 ];
 
@@ -41,6 +44,7 @@ export default function Home() {
   const [parsed, setParsed] = useState<ParseResult | null>(null);
   const [parsing, setParsing] = useState(false);
   const [parseError, setParseError] = useState<string | null>(null);
+  const [currents, setCurrents] = useState<Record<string, string>>({});
   const [targets, setTargets] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [jobs, setJobs] = useState<ReportJob[]>([]);
@@ -74,16 +78,32 @@ export default function Home() {
       const result = await parseDependencyFile(file);
       // packages we can actually test come first
       const sorted = [...result.dependencies].sort((a, b) => Number(libs.has(depKey(b))) - Number(libs.has(depKey(a))));
+
+      const nextCurrents: Record<string, string> = {};
       const nextTargets: Record<string, string> = {};
       for (const dep of sorted) {
-        const latest = libs.get(depKey(dep))?.latest_version;
-        if (latest) nextTargets[depKey(dep)] = latest;
+        const key = depKey(dep);
+        nextCurrents[key] = dep.version ?? "";
+        const latest = libs.get(key)?.latest_version;
+        if (latest) nextTargets[key] = latest;
       }
+
+      // Safer default target: the newest release inside the user's current major (a smaller, more accurate test).
+      const known = sorted.filter((d) => d.version && libs.has(depKey(d))).slice(0, 12);
+      const picks = await Promise.allSettled(known.map((d) => getTargets(d.ecosystem, d.name, d.version as string)));
+      picks.forEach((pick, i) => {
+        if (pick.status !== "fulfilled") return;
+        const best = pick.value.latest_in_major ?? pick.value.next_major;
+        if (best) nextTargets[depKey(known[i])] = best;
+      });
+
       const preselected = sorted
-        .filter((d) => libs.has(depKey(d)) && targetIssue(d.version, nextTargets[depKey(d)] ?? "") === null)
+        .filter((d) => libs.has(depKey(d)) && targetIssue(nextCurrents[depKey(d)], nextTargets[depKey(d)] ?? "") === null)
         .slice(0, MAX_PER_RUN)
         .map(depKey);
+
       setParsed({ ...result, dependencies: sorted });
+      setCurrents(nextCurrents);
       setTargets(nextTargets);
       setSelected(new Set(preselected));
     } catch (err) {
@@ -100,9 +120,9 @@ export default function Home() {
         ? []
         : parsed.dependencies.filter((d) => {
             const key = depKey(d);
-            return selected.has(key) && libraries?.has(key) && targetIssue(d.version, targets[key] ?? "") === null;
+            return selected.has(key) && libraries?.has(key) && targetIssue(currents[key] ?? null, targets[key] ?? "") === null;
           }),
-    [parsed, selected, libraries, targets],
+    [parsed, selected, libraries, currents, targets],
   );
 
   function toggle(key: string) {
@@ -140,8 +160,8 @@ export default function Home() {
       key: depKey(d),
       ecosystem: d.ecosystem,
       library: d.name,
-      from: d.version ?? "",
-      to: (targets[depKey(d)] ?? "").trim().replace(/^v/, ""),
+      from: clean(currents[depKey(d)] ?? ""),
+      to: clean(targets[depKey(d)] ?? ""),
       status: "queued",
     }));
     setJobs(queue);
@@ -244,9 +264,7 @@ export default function Home() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-xs uppercase tracking-widest text-muted">Step 2 · Pick what to test</p>
-              <p className="mt-1 font-display text-2xl font-bold">
-                {parsed.dependencies.length} dependencies found
-              </p>
+              <p className="mt-1 font-display text-2xl font-bold">{parsed.dependencies.length} dependencies found</p>
               <p className="text-sm text-muted">
                 {parsed.source_file} · {supported} in our knowledge base
               </p>
@@ -280,9 +298,11 @@ export default function Home() {
                 <DependencyTable
                   dependencies={parsed.dependencies}
                   libraries={libraries}
+                  currents={currents}
                   targets={targets}
                   selected={selected}
                   limit={MAX_PER_RUN}
+                  onCurrent={(key, value) => setCurrents((prev) => ({ ...prev, [key]: value }))}
                   onTarget={(key, value) => setTargets((prev) => ({ ...prev, [key]: value }))}
                   onToggle={toggle}
                 />
@@ -295,7 +315,9 @@ export default function Home() {
                       disabled={running || parsing || runnable.length === 0}
                       className="rounded-lg border-2 border-ink bg-tomato px-6 py-3 font-display text-base font-bold text-white shadow-lab transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                     >
-                      {running ? `Testing ${Math.min(finished + 1, jobs.length)} of ${jobs.length}…` : `Start crash test (${runnable.length})`}
+                      {running
+                        ? `Testing ${Math.min(finished + 1, jobs.length)} of ${jobs.length}…`
+                        : `Start crash test (${runnable.length})`}
                     </button>
                     <p className="text-sm text-muted">Up to {MAX_PER_RUN} libraries per run keeps the free AI quota safe.</p>
                   </div>

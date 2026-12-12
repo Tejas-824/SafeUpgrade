@@ -135,3 +135,14 @@ export function createReport(body: { ecosystem: Ecosystem; library: string; from
     body: JSON.stringify(body),
   });
 }
+
+export interface TargetSuggestions {
+  latest: string | null;
+  latest_in_major: string | null;
+  next_major: string | null;
+}
+
+export function getTargets(ecosystem: Ecosystem, library: string, current: string) {
+  const params = new URLSearchParams({ ecosystem, library, current });
+  return request<TargetSuggestions>(`/api/targets?${params}`, undefined, 10_000);
+}
