@@ -7,17 +7,26 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
-from app.cache.store import QuotaError
-from app.rag.targets import suggest_targets
 
+from app.cache.store import QuotaError
 from app.config import get_settings
 from app.db import get_db
 from app.errors import DependencyParseError
 from app.models import Chunk, Library, Release
 from app.parsers import parse_dependency_file
-from app.schemas import Ecosystem, LibrarySummary, Page, ParseResult, ReleaseSummary, ReportRequest, ReportResponse, TargetSuggestions
 from app.rag.llm import LLMError
 from app.rag.report import build_report
+from app.rag.targets import suggest_targets
+from app.schemas import (
+    Ecosystem,
+    LibrarySummary,
+    Page,
+    ParseResult,
+    ReleaseSummary,
+    ReportRequest,
+    ReportResponse,
+    TargetSuggestions,
+)
 
 settings = get_settings()
 app = FastAPI(title="SafeUpgrade API", version="0.1.0")

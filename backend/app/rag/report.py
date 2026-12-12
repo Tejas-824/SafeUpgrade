@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.cache.store import get_cached, kb_version, make_key, refund_llm_call, reserve_llm_call, save_cached
 from app.config import get_settings
-from app.parsers.versions import version_key
 from app.observability import record_generation, trace_generation
+from app.parsers.versions import version_key
 from app.rag.llm import LLMError, generate_full
 from app.rag.retriever import RetrievedChunk, anchor_chunks, get_window, retrieve
 from app.schemas import Citation, ReportRequest, ReportResponse

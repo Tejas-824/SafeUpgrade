@@ -2,7 +2,7 @@
 # Cache key = prompt version + model + upgrade + a fingerprint of the stored release notes,
 # so a new or edited release note automatically makes old cached reports stale.
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -59,7 +59,7 @@ def reserve_llm_call(db: Session) -> None:
     settings = get_settings()
     if not settings.llm_enabled:
         raise QuotaError("AI reports are switched off right now.")
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     stmt = (
         pg_insert(LlmUsage)
         .values(day=today, calls=1)
@@ -77,6 +77,6 @@ def reserve_llm_call(db: Session) -> None:
 
 def refund_llm_call(db: Session) -> None:
     """Gives back today's count when an AI call failed, so errors don't eat the free quota."""
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     db.execute(update(LlmUsage).where(LlmUsage.day == today, LlmUsage.calls > 0).values(calls=LlmUsage.calls - 1))
     db.commit()    

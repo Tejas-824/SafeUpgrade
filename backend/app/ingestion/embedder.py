@@ -1,8 +1,8 @@
 # Turns text into 384-number vectors with the bge-small model via fastembed
 # The model is cached inside backend/.cache so Windows temp cleanup never forces a re-download.
+import sys
 from functools import lru_cache
 from pathlib import Path
-import sys
 
 from app.config import get_settings
 

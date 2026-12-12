@@ -9,8 +9,8 @@ from sqlalchemy import select
 
 from app.db import SessionLocal
 from app.models import Chunk, Library, Release
-from evals.run_eval import SCENARIOS_FILE
 from app.rag.retriever import NOISE_PY
+from evals.run_eval import SCENARIOS_FILE
 
 SIGNAL = re.compile(r"remov|breaking|deprecat|renam|drop|no longer|replac|require", re.I)
 CODE = re.compile(r"`([A-Za-z_][\w.\-/@]{3,40})`")

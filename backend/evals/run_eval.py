@@ -6,9 +6,8 @@ import argparse
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from app.observability import flush, log_event
 
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import select
@@ -16,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
 from app.models import Library, Release
+from app.observability import flush, log_event
 from app.rag.retriever import retrieve
 
 SCENARIOS_FILE = Path(__file__).parent / "scenarios.json"
@@ -130,7 +130,7 @@ def main() -> int:
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / f"{args.mode}-k{args.k}.json").write_text(
         json.dumps(
-            {"ran_at": datetime.now(timezone.utc).isoformat(), "k": args.k, "recall": recall, "scenarios": rows},
+            {"ran_at": datetime.now(UTC).isoformat(), "k": args.k, "recall": recall, "scenarios": rows},
             indent=2,
         ),
         encoding="utf-8",
