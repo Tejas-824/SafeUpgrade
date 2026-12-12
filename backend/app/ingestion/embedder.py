@@ -2,6 +2,7 @@
 # The model is cached inside backend/.cache so Windows temp cleanup never forces a re-download.
 from functools import lru_cache
 from pathlib import Path
+import sys
 
 from app.config import get_settings
 
@@ -13,7 +14,7 @@ def _model():
     # Imported here so the API and unit tests start fast without loading the ONNX runtime.
     from fastembed import TextEmbedding
 
-    print(f"Loading embedding model {get_settings().embedding_model} (first run downloads ~70-130 MB)...")
+    print(f"Loading embedding model {get_settings().embedding_model} (first run downloads ~70-130 MB)...", file=sys.stderr)
     return TextEmbedding(model_name=get_settings().embedding_model, cache_dir=str(CACHE_DIR))
 
 

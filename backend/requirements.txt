@@ -12,3 +12,4 @@ packaging
 fastembed
 pytest
 ruff
+mcp<2

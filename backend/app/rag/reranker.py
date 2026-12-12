@@ -1,7 +1,7 @@
 # Cross-encoder reranker (free, local, ONNX via fastembed): reads question + chunk together and re-scores each chunk.
 # Slower than vector search but more precise, so it only runs on the few dozen candidates hybrid search returns.
 from functools import lru_cache
-
+import sys
 from app.ingestion.embedder import CACHE_DIR
 
 RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"  # about 80 MB
@@ -11,7 +11,7 @@ RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"  # about 80 MB
 def _model():
     from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-    print(f"Loading reranker {RERANK_MODEL} (first run downloads ~80 MB)...")
+    print(f"Loading reranker {RERANK_MODEL} (first run downloads ~80 MB)...", file=sys.stderr)
     return TextCrossEncoder(model_name=RERANK_MODEL, cache_dir=str(CACHE_DIR))
 
 
