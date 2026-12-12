@@ -1,7 +1,9 @@
 # Provider-neutral LLM client. Groq, Gemini and Ollama all speak the same OpenAI-style API,
 # so switching provider is only a .env change (LLM_BASE_URL, LLM_API_KEY, LLM_MODEL).
-import json, time
+import json
+import time
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 import httpx
 
@@ -10,6 +12,13 @@ from app.config import get_settings
 
 class LLMError(Exception):
     """Any LLM failure, with a message that is safe to show to the user."""
+
+
+@dataclass
+class LLMResult:
+    text: str
+    input_tokens: int | None = None
+    output_tokens: int | None = None
 
 
 def _request_parts(system: str, user: str, stream: bool) -> tuple[str, dict, dict]:
@@ -25,7 +34,7 @@ def _request_parts(system: str, user: str, stream: bool) -> tuple[str, dict, dic
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
     }
     if s.llm_reasoning_effort:
-       body["reasoning_effort"] = s.llm_reasoning_effort
+        body["reasoning_effort"] = s.llm_reasoning_effort
     return url, headers, body
 
 
@@ -51,8 +60,8 @@ def _retry_delay(resp: httpx.Response) -> float:
         return 2.0
 
 
-def generate(system: str, user: str) -> str:
-    """One full answer as text. Retries once on a rate limit or a temporary provider error."""
+def generate_full(system: str, user: str) -> LLMResult:
+    """One full answer plus token counts. Retries once on a rate limit or a temporary provider error."""
     url, headers, body = _request_parts(system, user, stream=False)
     timeout = get_settings().llm_timeout_seconds
     resp: httpx.Response | None = None
@@ -72,9 +81,19 @@ def generate(system: str, user: str) -> str:
         raise LLMError("Could not reach the LLM provider.")
     _raise_for_status(resp)
     try:
-        return resp.json()["choices"][0]["message"]["content"] or ""
-    except (KeyError, IndexError, ValueError) as exc:
+        data = resp.json()
+        text = data["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, ValueError, TypeError) as exc:
         raise LLMError("The LLM returned an unexpected response.") from exc
+    usage = data.get("usage") if isinstance(data, dict) else None
+    usage = usage if isinstance(usage, dict) else {}
+    return LLMResult(text=text, input_tokens=usage.get("prompt_tokens"), output_tokens=usage.get("completion_tokens"))
+
+
+def generate(system: str, user: str) -> str:
+    """Just the answer text."""
+    return generate_full(system, user).text
+
 
 def stream_generate(system: str, user: str) -> Iterator[str]:
     """Yields the answer piece by piece (used later for the streaming chat UI)."""

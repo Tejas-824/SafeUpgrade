@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     llm_reasoning_effort: str | None = None  # "low" makes gpt-oss models think less, which uses fewer tokens
     llm_daily_limit: int = 60                # max fresh AI reports per day (cached ones are free)
     llm_enabled: bool = True                 # kill-switch for the AI
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: str | None = None
+    langfuse_base_url: str = "https://cloud.langfuse.com"
 
     @field_validator("database_url")
     @classmethod

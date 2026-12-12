@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from app.cache.store import get_cached, kb_version, make_key, refund_llm_call, reserve_llm_call, save_cached
 from app.config import get_settings
 from app.parsers.versions import version_key
-from app.rag.llm import LLMError, generate
+from app.observability import record_generation, trace_generation
+from app.rag.llm import LLMError, generate_full
 from app.rag.retriever import RetrievedChunk, anchor_chunks, get_window, retrieve
 from app.schemas import Citation, ReportRequest, ReportResponse
 
@@ -140,11 +141,16 @@ def build_report(db: Session, req: ReportRequest) -> ReportResponse:
         return _empty(base, f"We found no usable notes for {lib.name} in this range.")
 
     reserve_llm_call(db)  # counts against today's free quota; raises QuotaError at the limit
+    prompt = _user_prompt(lib.name, from_v, to_v, chunks)
+    meta = {"library": lib.name, "from": from_v, "to": to_v, "sources": len(chunks), "prompt_version": PROMPT_VERSION}
     try:
-        raw = generate(SYSTEM_PROMPT, _user_prompt(lib.name, from_v, to_v, chunks)).strip()
+        with trace_generation("upgrade-report", settings.llm_model, prompt, meta) as handle:
+            result = generate_full(SYSTEM_PROMPT, prompt)
+            record_generation(handle, result.text, result.input_tokens, result.output_tokens)
+        raw = result.text.strip()
         if not raw:
             raise LLMError("The AI returned an empty answer. Please try again.")
-    except LLMError:
+    except Exception:
         refund_llm_call(db)  # a failed call must not eat today's free quota
         raise
     parsed = parse_output(raw)

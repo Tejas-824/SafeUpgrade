@@ -13,3 +13,4 @@ fastembed
 pytest
 ruff
 mcp<2
+langfuse>=5,<6
