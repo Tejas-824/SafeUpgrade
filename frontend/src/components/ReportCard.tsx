@@ -33,7 +33,6 @@ export default function ReportCard({ job, onRetry }: { job: ReportJob; onRetry: 
   const detailsMd = useMemo(() => (result ? linkCitations(result.details) : ""), [result]);
   const validIds = useMemo(() => new Set(result?.citations.map((c) => c.id) ?? []), [result]);
   const active = result?.citations.find((c) => c.id === openId) ?? null;
-  const usedCount = result?.citations.filter((c) => c.cited).length ?? 0;
 
   return (
     <article className="rounded-2xl border-2 border-ink bg-paper p-5 shadow-lab sm:p-6">
@@ -122,7 +121,7 @@ export default function ReportCard({ job, onRetry }: { job: ReportJob; onRetry: 
               )}
               {result.citations.length > 0 && (
                 <button type="button" className={TOGGLE} aria-expanded={showSources} onClick={() => setShowSources((v) => !v)}>
-                  {showSources ? "Hide sources" : `Sources (${usedCount})`}
+                  {showSources ? "Hide sources" : `Sources checked (${result.citations.length})`}
                 </button>
               )}
             </div>

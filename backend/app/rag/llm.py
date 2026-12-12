@@ -39,7 +39,8 @@ def _raise_for_status(resp: httpx.Response) -> None:
     if resp.status_code >= 400:
         raise LLMError(f"The LLM provider returned an error ({resp.status_code}).")
 
-    RETRY_STATUS = {429, 500, 502, 503, 504}
+
+RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
 def _retry_delay(resp: httpx.Response) -> float:

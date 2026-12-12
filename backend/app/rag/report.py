@@ -12,7 +12,7 @@ from app.rag.llm import LLMError, generate
 from app.rag.retriever import RetrievedChunk, anchor_chunks, get_window, retrieve
 from app.schemas import Citation, ReportRequest, ReportResponse
 
-PROMPT_VERSION = "v3"  # change whenever the prompt or rules change, so old cached reports are not reused
+PROMPT_VERSION = "v4"  # change whenever the prompt or rules change, so old cached reports are not reused
 TOP_K = 6              # search results; plus up to 3 "anchor" chunks from new major versions
 MAX_ANCHORS = 3
 MAX_FIXES = 5
@@ -166,7 +166,11 @@ def build_report(db: Session, req: ReportRequest) -> ReportResponse:
         )
         note_url = (first_major.source_url or None) if first_major else None
     if verdict == "unsure":
-        notes.append("We only have partial notes for this range, so we can't call it safe.")
+        if cited_ids:
+            msg = "We only have partial notes for this range, so we can't call it safe."
+        else:
+            msg = "The report doesn't cite a source, so we can't confirm it. Open Sources to see which notes we checked."
+        notes.append(msg)
 
     report = ReportResponse(
         **base,
