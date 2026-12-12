@@ -86,3 +86,14 @@ def flush() -> None:
         client.flush()
     except Exception:
         pass
+
+def log_event(name: str, input: Any, output: Any, metadata: dict | None = None) -> None:
+    """Records one finished event (for example an eval run) as a single trace. Does nothing when tracing is off."""
+    client = _client()
+    if client is None:
+        return
+    try:
+        with client.start_as_current_observation(as_type="span", name=name, input=input, metadata=metadata) as span:
+            span.update(output=output)
+    except Exception as exc:
+        print(f"[langfuse] could not record {name}: {exc}", file=sys.stderr)    

@@ -8,6 +8,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from app.observability import flush, log_event
 
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import select
@@ -71,6 +72,7 @@ def main() -> int:
     scenarios = load_scenarios()
     bad_facts = 0
     found = total = 0
+    misses: list[str] = []
     rows = []
     started = time.perf_counter()
 
@@ -98,6 +100,7 @@ def main() -> int:
                     hits += 1
                 else:
                     print(f"[MISS] {s.id}: {f.version} {f.keywords}")
+                    misses.append(f"{s.id}: {f.version} {f.keywords}")
             found += hits
             total += len(s.facts)
             rows.append({"id": s.id, "hits": hits, "facts": len(s.facts)})
@@ -111,6 +114,19 @@ def main() -> int:
 
     recall = found / total if total else 0.0
     print(f"\nRetrieval recall@{args.k} ({args.mode}): {found}/{total} = {recall:.1%}  ({time.perf_counter() - started:.1f}s)")
+    log_event(
+        "eval-run",
+        {"mode": args.mode, "k": args.k, "noise_filter": not args.keep_noise},
+        {
+            "recall": round(recall, 4),
+            "found": found,
+            "total": total,
+            "scenarios": len(scenarios),
+            "misses": misses[:50],
+        },
+        {"seconds": round(time.perf_counter() - started, 1)},
+    )
+    flush()  # short script: send the trace before the program exits   
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / f"{args.mode}-k{args.k}.json").write_text(
         json.dumps(
