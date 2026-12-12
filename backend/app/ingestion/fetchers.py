@@ -15,6 +15,9 @@ GITHUB_API = "https://api.github.com"
 class GitHubError(Exception):
     """Any problem fetching from GitHub that should stop ingestion of one library."""
 
+class GitHubPageLimit(GitHubError):
+    """GitHub stops listing releases after about 1000 entries (page 10 of 100)."""    
+
 
 @dataclass
 class ReleaseRecord:
@@ -47,6 +50,8 @@ def _get(client: httpx.Client, url: str, params: dict) -> httpx.Response:
                 raise GitHubError(f"GitHub server error {resp.status_code}")
             time.sleep(2**attempt)
             continue
+        if resp.status_code == 422:
+            raise GitHubPageLimit("GitHub does not return releases beyond this page.")
         if resp.status_code >= 400:
             raise GitHubError(f"GitHub returned {resp.status_code} for {url}")
         return resp
@@ -63,7 +68,10 @@ def iter_releases(repo: str, token: str | None, max_pages: int, per_page: int = 
         headers["Authorization"] = f"Bearer {token}"
     with httpx.Client(headers=headers, timeout=30, follow_redirects=True) as client:
         for page in range(1, max_pages + 1):
-            batch = _get(client, f"{GITHUB_API}/repos/{repo}/releases", {"per_page": per_page, "page": page}).json()
+            try:
+                batch = _get(client, f"{GITHUB_API}/repos/{repo}/releases", {"per_page": per_page, "page": page}).json()
+            except GitHubPageLimit:
+                return  # GitHub's cap: everything it will give us has been read
             if not isinstance(batch, list):  # an error payload instead of releases: fail clearly, don't crash
                 raise GitHubError(f"Unexpected GitHub response for {repo}: {str(batch)[:150]}")
             if not batch:
