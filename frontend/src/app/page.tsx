@@ -40,6 +40,7 @@ async function loadAllLibraries(): Promise<Map<string, LibrarySummary>> {
 
 export default function Home() {
   const [apiDown, setApiDown] = useState(false);
+  const [waking, setWaking] = useState(false);
   const [libraries, setLibraries] = useState<Map<string, LibrarySummary> | null>(null);
   const [parsed, setParsed] = useState<ParseResult | null>(null);
   const [parsing, setParsing] = useState(false);
@@ -53,18 +54,22 @@ export default function Home() {
   const resultsRef = useRef<HTMLElement>(null);
 
   const connect = useCallback(async () => {
-    try {
-      await checkHealth();
-      setLibraries(await loadAllLibraries());
-      setApiDown(false);
-    } catch {
-      setApiDown(true);
+    setApiDown(false);
+    // The free server sleeps when idle and needs about a minute to wake, so retry for roughly 100 seconds.
+    for (let attempt = 0; attempt < 8; attempt++) {
+      try {
+        await checkHealth();
+        setLibraries(await loadAllLibraries());
+        setWaking(false);
+        return;
+      } catch {
+        if (attempt === 0) setWaking(true);
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+      }
     }
+    setWaking(false);
+    setApiDown(true);
   }, []);
-
-  useEffect(() => {
-    void connect();
-  }, [connect]);
 
   async function handleFile(file: File) {
     runToken.current += 1;
@@ -224,6 +229,14 @@ export default function Home() {
           </li>
         ))}
       </ol>
+
+      {waking && (
+        <div className="mt-8">
+          <Notice tone="info" title="Waking up the server…">
+            The free hosting goes to sleep when nobody is using it. This takes up to a minute, then everything works.
+          </Notice>
+        </div>
+      )}
 
       {apiDown && (
         <div className="mt-8">
