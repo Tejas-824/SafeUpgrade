@@ -1,0 +1,42 @@
+# Scheduled ingestion: every day, fetch new release notes from GitHub, embed them, and store them in Postgres (Neon).
+# Safe to re-run: unchanged releases are skipped, so most days this finishes in a minute or two.
+name: Ingest release notes
+
+on:
+  schedule:
+    - cron: "0 3 1,15 * *"  # the 1st and 15th of every month at 03:00 UTC  workflow_dispatch:      # also lets you run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false  # never stop an ingestion halfway; a second run waits for the first
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GITHUB_TOKEN: ${{ github.token }}  # built-in token: raises the GitHub API limit, no setup needed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: backend/.cache
+          key: fastembed-bge-small-en-v1.5
+      - name: Update database tables
+        run: python -m alembic upgrade head
+      - name: Ingest
+        run: python -m app.ingestion.run
