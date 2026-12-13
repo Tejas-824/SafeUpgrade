@@ -8,7 +8,6 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.ratelimit import RateLimiter
 from app.cache.store import QuotaError
 from app.config import get_settings
 from app.db import get_db
@@ -18,6 +17,7 @@ from app.parsers import parse_dependency_file
 from app.rag.llm import LLMError
 from app.rag.report import build_report
 from app.rag.targets import suggest_targets
+from app.ratelimit import RateLimiter
 from app.schemas import (
     Ecosystem,
     LibrarySummary,
