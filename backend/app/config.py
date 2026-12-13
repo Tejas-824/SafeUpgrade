@@ -20,7 +20,8 @@ class Settings(BaseSettings):
     llm_timeout_seconds: int = 60
     llm_reasoning_effort: str | None = None  # "low" makes gpt-oss models think less, which uses fewer tokens
     llm_daily_limit: int = 60                # max fresh AI reports per day (cached ones are free)
-    llm_enabled: bool = True                 # kill-switch for the AI
+    llm_enabled: bool = True  
+    report_rate_limit: int = 20  # max reports per visitor per hour               # kill-switch for the AI
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
     langfuse_base_url: str = "https://cloud.langfuse.com"

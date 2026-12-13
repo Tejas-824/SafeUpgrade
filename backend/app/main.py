@@ -8,6 +8,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.ratelimit import RateLimiter
 from app.cache.store import QuotaError
 from app.config import get_settings
 from app.db import get_db
@@ -29,6 +30,7 @@ from app.schemas import (
 )
 
 settings = get_settings()
+report_limiter = RateLimiter(limit=settings.report_rate_limit, window_seconds=3600)
 app = FastAPI(title="SafeUpgrade API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
@@ -129,7 +131,7 @@ def list_releases(
     return Page[ReleaseSummary](items=items, total=total, page=page, page_size=page_size,
                                 pages=max(1, math.ceil(total / page_size)))
 
-@app.post("/api/report", response_model=ReportResponse)
+@app.post("/api/report", response_model=ReportResponse, dependencies=[Depends(report_limiter.check)])
 def create_report(req: ReportRequest, db: Session = Depends(get_db)) -> ReportResponse:
     # Maps each failure to a clear HTTP status so the UI can show a helpful message.
     try:
