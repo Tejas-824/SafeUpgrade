@@ -1,5 +1,3 @@
-# Scheduled ingestion: every day, fetch new release notes from GitHub, embed them, and store them in Postgres (Neon).
-# Safe to re-run: unchanged releases are skipped, so most days this finishes in a minute or two.
 name: Ingest release notes
 
 on:
